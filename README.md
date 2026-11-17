@@ -28,7 +28,7 @@ Each source keeps its own licence and terms of use. Every decision that changes 
 
 ## Tables
 
-In [`data/`](data), read with DuckDB or `arrow` straight from the raw GitHub URL of a release tag. No account or key.
+In [`data/`](data), read with DuckDB or `arrow` straight from the raw GitHub URL. No account or key.
 
 | Table | One row per | Key | Size |
 |---|---|---|---|

@@ -48,11 +48,11 @@ import duckdb
 con = duckdb.connect()
 con.execute("install httpfs; load httpfs")
 hh = con.sql("""
-  select * from 'https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/v0.1.0/data/rhomis_households.parquet'
+  select * from 'https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/rhomis_households.parquet'
   where iso = 'RW' and cell_lat between -2.2 and -1.7 and cell_lon between 29.8 and 30.4""").df()
 ```
 
-The file is sorted by country then latitude, so a bounding box reads only its row groups. From R, `arrow::read_parquet` on the same URL. Swap the tag in the URL to read another release.
+The file is sorted by country then latitude, so a bounding box reads only its row groups. From R, `arrow::read_parquet` on the same URL. For an older release, swap `main` for its tag.
 
 ## Caveats
 

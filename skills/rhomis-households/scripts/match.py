@@ -15,8 +15,7 @@ import argparse
 
 import duckdb
 
-# Pinned to a release so results reproduce. Bump with each data release.
-DATA = "https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/v0.1.0/data/rhomis_households.parquet"
+DATA = "https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/rhomis_households.parquet"
 PLACE = [
     "harvest_sold_share",
     "off_farm_income_share",

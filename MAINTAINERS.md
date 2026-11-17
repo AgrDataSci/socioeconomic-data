@@ -15,7 +15,6 @@ The first build keeps a parquet copy of the source in `raw/` (ignored by git), s
 
 ## Release
 
-1. Set the new tag in `DATA` in `skills/rhomis-households/scripts/match.py` and in the URL in its `SKILL.md`.
-2. Update `version` and `date-released` in `CITATION.cff`.
-3. Commit, tag the same version, and make a GitHub release. Zenodo archives it, tables included.
-4. Never invent a DOI, ORCID, licence or date.
+1. Update `version` and `date-released` in `CITATION.cff`.
+2. Commit, tag the same version, and make a GitHub release. Zenodo archives it, tables included.
+3. Never invent a DOI, ORCID, licence or date.
