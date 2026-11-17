@@ -1,0 +1,29 @@
+# Socioeconomic data for on-farm trials and breeding
+
+> Who farms around a place, from household surveys such as RHoMIS, as AI agent skills with the scripts behind them and small cleaned tables. Socioeconomic layer of maniva, the AgrDataSci open commons of evidence, protocols, data and analysis for agricultural research.
+
+Write maniva and tricot in lowercase, always, including at the start of a sentence. tricot stands for triadic comparison of technology options.
+
+Read SKILL.md first. It says which skill answers which need and the rules they share.
+
+## Core files
+
+- [SKILL.md](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/SKILL.md): index of skills and shared rules
+- [AGENTS.md](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/AGENTS.md): short instructions for AI agents
+- [README.md](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/README.md): sources, tables, install and licence
+- [docs/SOURCES.md](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/docs/SOURCES.md): every decision that changes a value
+
+## Skills
+
+- [rhomis-households](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/skills/rhomis-households/SKILL.md): farm households around points from RHoMIS
+
+## Data
+
+- [rhomis_households.parquet](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/rhomis_households.parquet): one row per household
+- [rhomis_crops.parquet](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/rhomis_crops.parquet): one row per household and crop
+
+## Related layers
+
+- [maniva](https://raw.githubusercontent.com/AgrDataSci/maniva/main/SKILL.md): entry point to all layers
+- [environment-data](https://raw.githubusercontent.com/AgrDataSci/environment-data/main/SKILL.md): weather, elevation and soil for the same points
+- [tricot-data](https://raw.githubusercontent.com/AgrDataSci/tricot-data/main/SKILL.md): trial sites to describe the population around
