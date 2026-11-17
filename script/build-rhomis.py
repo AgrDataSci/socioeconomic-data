@@ -58,18 +58,38 @@ def fetch(con):
         if con.sql(namibia).fetchall()[0][0]:
             raise SystemExit('Namibia in RHoMIS: "NA" is a real ISO code here')
         src = f"read_csv('{csv}', sample_size = -1, nullstr = ['NA', ''])"
-        if name == "full_survey_data":
-            src = f"""(FROM (FROM {src} SELECT *, {GPS_FIXES} AS gps_fix) SELECT * REPLACE (
-                     CASE WHEN gps_fix IS NULL THEN gps_lat_rounded END AS gps_lat_rounded,
-                     CASE WHEN gps_fix IS NULL THEN gps_lon_rounded END AS gps_lon_rounded))"""
         con.execute(f"COPY (FROM {src}) TO '{parquet}' (FORMAT parquet, COMPRESSION zstd)")
         csv.unlink()
 
 
+# Per-crop answers sit in eight numbered columns each, e.g. crop_name_1 .. crop_name_8.
+CROP_COLUMNS = {
+    "crop_raw": "crop_name",
+    "crop_use": "crop_use",
+    "residue_use": "crop_residue_use",
+    "intercrop": "crop_intercrop",
+    "land_share": "crop_land_area",
+    "price_lcu_per_kg": "crop_price",
+    "revenue_control": "crop_who_control_revenue",
+    "consumption_control": "crop_consume_control",
+    "harvest_kg": "crop_harvest_kg_per_year",
+    "sold_kg": "crop_sold_kg_per_year",
+    "consumed_kg": "crop_consumed_kg_per_year",
+    "income_lcu": "crop_income_per_year",
+    "sold_share": "crop_sold_prop_numeric",
+}
+CROP_SLOTS = ",\n".join(
+    f"unnest([{', '.join(f'{prefix}_{i}' for i in range(1, 9))}]) AS {alias}"
+    for alias, prefix in CROP_COLUMNS.items()
+)
+
 # Both tables in one pass. Households are sorted by country and latitude so a bounding-box read prunes row groups.
 TABLES = """
 CREATE TABLE lookup AS FROM read_csv('script/rhomis-crops.csv', header = true, nullstr = '');
-CREATE VIEW survey AS FROM 'raw/rhomis/full_survey_data.parquet';
+CREATE VIEW survey AS
+  FROM (FROM 'raw/rhomis/full_survey_data.parquet' SELECT *, GPS_FIXES AS gps_fix)
+  SELECT * REPLACE (CASE WHEN gps_fix IS NULL THEN gps_lat_rounded END AS gps_lat_rounded,
+                    CASE WHEN gps_fix IS NULL THEN gps_lon_rounded END AS gps_lon_rounded);
 CREATE VIEW indicators AS FROM 'raw/rhomis/indicator_data.parquet';
 
 -- Who in the household: the trial surveys' labels where they mean the same thing.
@@ -111,37 +131,7 @@ COPY (
   WITH long AS (
     SELECT id_unique, id_proj, upper(iso_country_code) AS iso, year,
            unnest(generate_series(1, 8)) AS position,
-           unnest([crop_name_1, crop_name_2, crop_name_3, crop_name_4,
-                   crop_name_5, crop_name_6, crop_name_7, crop_name_8]) AS crop_raw,
-           unnest([crop_use_1, crop_use_2, crop_use_3, crop_use_4,
-                   crop_use_5, crop_use_6, crop_use_7, crop_use_8]) AS crop_use,
-           unnest([crop_residue_use_1, crop_residue_use_2, crop_residue_use_3, crop_residue_use_4,
-                   crop_residue_use_5, crop_residue_use_6, crop_residue_use_7, crop_residue_use_8]) AS residue_use,
-           unnest([crop_intercrop_1, crop_intercrop_2, crop_intercrop_3, crop_intercrop_4,
-                   crop_intercrop_5, crop_intercrop_6, crop_intercrop_7, crop_intercrop_8]) AS intercrop,
-           unnest([crop_land_area_1, crop_land_area_2, crop_land_area_3, crop_land_area_4,
-                   crop_land_area_5, crop_land_area_6, crop_land_area_7, crop_land_area_8]) AS land_share,
-           unnest([crop_price_1, crop_price_2, crop_price_3, crop_price_4,
-                   crop_price_5, crop_price_6, crop_price_7, crop_price_8]) AS price_lcu_per_kg,
-           unnest([crop_who_control_revenue_1, crop_who_control_revenue_2, crop_who_control_revenue_3, crop_who_control_revenue_4,
-                   crop_who_control_revenue_5, crop_who_control_revenue_6, crop_who_control_revenue_7, crop_who_control_revenue_8]) AS revenue_control,
-           unnest([crop_consume_control_1, crop_consume_control_2, crop_consume_control_3, crop_consume_control_4,
-                   crop_consume_control_5, crop_consume_control_6, crop_consume_control_7, crop_consume_control_8]) AS consumption_control,
-           unnest([crop_harvest_kg_per_year_1, crop_harvest_kg_per_year_2, crop_harvest_kg_per_year_3,
-                   crop_harvest_kg_per_year_4, crop_harvest_kg_per_year_5, crop_harvest_kg_per_year_6,
-                   crop_harvest_kg_per_year_7, crop_harvest_kg_per_year_8]) AS harvest_kg,
-           unnest([crop_sold_kg_per_year_1, crop_sold_kg_per_year_2, crop_sold_kg_per_year_3,
-                   crop_sold_kg_per_year_4, crop_sold_kg_per_year_5, crop_sold_kg_per_year_6,
-                   crop_sold_kg_per_year_7, crop_sold_kg_per_year_8]) AS sold_kg,
-           unnest([crop_consumed_kg_per_year_1, crop_consumed_kg_per_year_2, crop_consumed_kg_per_year_3,
-                   crop_consumed_kg_per_year_4, crop_consumed_kg_per_year_5, crop_consumed_kg_per_year_6,
-                   crop_consumed_kg_per_year_7, crop_consumed_kg_per_year_8]) AS consumed_kg,
-           unnest([crop_income_per_year_1, crop_income_per_year_2, crop_income_per_year_3,
-                   crop_income_per_year_4, crop_income_per_year_5, crop_income_per_year_6,
-                   crop_income_per_year_7, crop_income_per_year_8]) AS income_lcu,
-           unnest([crop_sold_prop_numeric_1, crop_sold_prop_numeric_2, crop_sold_prop_numeric_3,
-                   crop_sold_prop_numeric_4, crop_sold_prop_numeric_5, crop_sold_prop_numeric_6,
-                   crop_sold_prop_numeric_7, crop_sold_prop_numeric_8]) AS sold_share
+           CROP_SLOTS
     FROM survey
   ),
   mapped AS (
@@ -231,8 +221,7 @@ SELECT (SELECT count(*) || ' households, ' || count(cell_lat) || ' located, '
 def main():
     con = duckdb.connect(config={"memory_limit": "4GB", "preserve_insertion_order": False})
     fetch(con)
-    Path("data").mkdir(exist_ok=True)
-    con.execute(TABLES)
+    con.execute(TABLES.replace("GPS_FIXES", GPS_FIXES).replace("CROP_SLOTS", CROP_SLOTS))
     n, distinct = con.sql(
         "SELECT count(*), count(DISTINCT id_unique) FROM 'data/rhomis_households.parquet'"
     ).fetchall()[0]
