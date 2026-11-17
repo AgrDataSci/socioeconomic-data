@@ -19,6 +19,16 @@ uv run scripts/match.py points.csv households.parquet
 
 Needs only `uv` ([install](https://docs.astral.sh/uv/getting-started/installation/)). Output is every household within 25 km of any point, with `km` to the nearest one. When fewer than 30 households fall within 25 km, the script widens to 50 km and says so. Under 30 at 50 km, say the population is not surveyed there and describe the country instead. It prints the projects and years the households come from, the place medians, and the population quartiles.
 
+## Areas
+
+For a named area ("central Rwanda", a province, a watershed), select by coordinates, never by the `region` column. Coordinates work the same in every country and need no upkeep.
+
+```sh
+uv run scripts/match.py households.parquet --bbox 29.4,-2.5,30.4,-1.6   # min lon, min lat, max lon, max lat
+```
+
+Turn the area into a bounding box yourself and tell the user the box you used. Once the `admin-boundaries` skill in environment-data is ready, use its polygon instead. A box wider than 50 km holds more than one place, so the script reports every indicator as a distribution and no place medians.
+
 ## Place or population
 
 Only some indicators describe a location. Tested with Moran's I of cell means by distance band in every country (`docs/SOURCES.md` in the repo):
