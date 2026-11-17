@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["duckdb", "pandas", "pyarrow"]
+# dependencies = ["duckdb"]
 # ///
 """RHoMIS households around a set of points: within 25 km of any point, widened to 50 km when
 that gives fewer than 30. Writes the households with their distance and prints what the
@@ -8,7 +8,7 @@ population looks like.
 
     uv run match.py points.csv households.parquet [--radius 25 --fallback 50 --min-households 30]
 
-points.csv needs columns id, lat, lon. Households come from the GitHub release unless --households
+points.csv needs columns id, lat, lon. Households come from GitHub unless --households
 names a local parquet."""
 
 import argparse
@@ -38,7 +38,6 @@ def main():
     a = ap.parse_args()
 
     con = duckdb.connect()
-    con.execute("install httpfs; load httpfs")
     con.execute("""create macro km(lat1, lon1, lat2, lon2) as 2 * 6371 * asin(sqrt(
       sin(radians(lat2 - lat1) / 2) ^ 2
       + cos(radians(lat1)) * cos(radians(lat2)) * sin(radians(lon2 - lon1) / 2) ^ 2))""")
@@ -65,24 +64,18 @@ def main():
         print(f"fewer than {a.min_households}: describe the country, not the place")
     print("\nplace medians:")
     print(
-        con.sql(f"select {', '.join(f'median({c}) as {c}' for c in PLACE)} from '{a.out}'")
-        .df()
-        .round(2)
-        .to_string(index=False)
-    )
-    print("\npopulation quartiles:")
-    print(
         con.sql(
-            "select * from ("
-            + " union all ".join(
-                f"select '{c}' as indicator, quantile_cont({c}, 0.25) as q25, median({c}) as q50, quantile_cont({c}, 0.75) as q75 from '{a.out}'"
-                for c in POPULATION
-            )
-            + ")"
+            f"select {', '.join(f'round(median({c}), 2) as {c}' for c in PLACE)} from '{a.out}'"
         )
-        .df()
-        .round(2)
-        .to_string(index=False)
+    )
+    print("population quartiles:")
+    print(
+        con.sql(f"""
+      select indicator, round(quantile_cont(value, 0.25), 2) as q25,
+             round(median(value), 2) as q50, round(quantile_cont(value, 0.75), 2) as q75
+      from (unpivot (select {", ".join(POPULATION)} from '{a.out}') on columns(*)
+            into name indicator value value)
+      group by indicator order by indicator""")
     )
 
 
