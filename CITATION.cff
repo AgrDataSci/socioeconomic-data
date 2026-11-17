@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use these skills or tables, please cite them as below. Cite the data sources named in each skill for any value you use."
+type: software
+title: "Socioeconomic data for on-farm trials and breeding. AI-ready skills and cleaned tables for household surveys around points"
+abstract: >-
+  AI agent skills that describe the farm population around sets of points
+  such as trial sites and villages, from household surveys, starting with
+  RHoMIS. Ships small analysis-ready tables built from the published survey,
+  the script that builds them, and the scripts that match them to points.
+  Built for breeders and the Climate Action team, for use with tricot trials
+  or on their own. Part of maniva, the AgrDataSci open commons of evidence,
+  protocols, data and analysis for agricultural research.
+version: "0.1.0"
+date-released: 2026-11-17
+authors:
+  - family-names: Youngberg
+    given-names: Brayden
+    orcid: https://orcid.org/0009-0008-0103-0208
+    affiliation: "Bioversity International"
+  - family-names: de Sousa
+    given-names: Kauê
+    orcid: https://orcid.org/0000-0002-7571-7845
+    affiliation: "Bioversity International"
+repository-code: https://github.com/AgrDataSci/socioeconomic-data
+license: MIT
+keywords:
+  - socioeconomic data
+  - household survey
+  - RHoMIS
+  - farmer segmentation
+  - on-farm testing
+  - plant breeding
+  - AI-ready documentation
+  - agent skills
+  - maniva
