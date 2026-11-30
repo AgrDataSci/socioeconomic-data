@@ -5,7 +5,7 @@ description: Who lives around a set of points, from the RHoMIS household survey 
 
 # RHoMIS households around points
 
-The Rural Household Multi-Indicator Survey asks farm households the same core questions across projects: who they are, what land and livestock they have, what they grow, eat and sell, who controls it, and how they are doing on food security and poverty. Gorman et al. published 53,144 households from 33 countries on Harvard Dataverse under CC0. This skill reads a 1.3 MB cleaned pick of it, one row per household, from the socioeconomic-data repository on GitHub. The crop rows are a second table.
+The Rural Household Multi-Indicator Survey asks farm households the same core questions across projects: who they are, what land and livestock they have, what they grow, eat and sell, who controls it, and how they are doing on food security and poverty. Gorman et al. published 53,144 households from 33 countries on Harvard Dataverse under CC0. This skill reads a 1.4 MB cleaned pick of it, one row per household, from the socioeconomic-data repository on GitHub. The crop rows are a second table.
 
 RHoMIS households are not your trial farmers. They describe the population around a place, so they say who a variety or technology is for and how big that group is.
 

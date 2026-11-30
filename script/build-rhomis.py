@@ -101,11 +101,10 @@ CREATE MACRO who(x) AS CASE
 -- Inputs are asked as a list of crop tokens per household ('peanut maize'). A project where
 -- no household has a list did not ask, so the flag is NULL there rather than false.
 CREATE TABLE input_lists AS
-  SELECT id_unique, id_proj, upper(iso_country_code) AS iso, input, list
-  FROM (SELECT id_unique, id_proj, iso_country_code,
-               unnest(['improved_seed', 'fertiliser', 'irrigation', 'pesticides', 'stored']) AS input,
-               unnest([improvedseeds_crops, fertiliser_crops, irrigation_crops, pesticides_crops, crop_storage_crops]) AS list
-        FROM survey);
+  SELECT id_unique, id_proj, upper(iso_country_code) AS iso,
+         unnest(['improved_seed', 'fertiliser', 'irrigation', 'pesticides', 'stored']) AS input,
+         unnest([improvedseeds_crops, fertiliser_crops, irrigation_crops, pesticides_crops, crop_storage_crops]) AS list
+  FROM survey;
 
 CREATE TABLE inputs AS
   SELECT id_unique, coalesce(lookup.crop, token) AS crop,
@@ -205,7 +204,7 @@ COPY (
   LEFT JOIN (SELECT id_unique, sum(sold_kg) / nullif(sum(harvest_kg), 0) AS harvest_sold_share
              FROM 'data/rhomis_crops.parquet' GROUP BY 1) c USING (id_unique)
   ORDER BY iso, cell_lat, cell_lon, id_unique
-) TO 'data/rhomis_households.parquet' (FORMAT parquet, COMPRESSION zstd);
+) TO 'data/rhomis_households.parquet' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 4096);
 """
 
 SUMMARY = """
@@ -213,7 +212,7 @@ SELECT (SELECT count(*) || ' households, ' || count(cell_lat) || ' located, '
           || count(food_insecurity) || ' with food security, ' || count(poverty_likelihood) || ' with poverty likelihood'
         FROM 'data/rhomis_households.parquet'),
        (SELECT count(*) || ' household-crops, ' || count(DISTINCT crop) || ' crop names, '
-          || count(*) FILTER (crop = crop_raw AND crop NOT IN (SELECT crop FROM lookup)) || ' unmapped'
+          || count(*) FILTER (crop = crop_raw AND crop NOT IN (SELECT crop FROM lookup WHERE crop IS NOT NULL)) || ' unmapped'
         FROM 'data/rhomis_crops.parquet')
 """
 

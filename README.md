@@ -32,7 +32,7 @@ In [`data/`](data), read with DuckDB or `arrow` straight from the raw GitHub URL
 
 | Table | One row per | Key | Size |
 |---|---|---|---|
-| `rhomis_households.parquet` | household | `id_unique` | 1.3 MB |
+| `rhomis_households.parquet` | household | `id_unique` | 1.4 MB |
 | `rhomis_crops.parquet` | household and crop | `id_unique`, `crop` | 1.2 MB |
 
 The Dataverse download is 1 GB of CSV with a thousand columns. These are the columns a segmentation needs, with the GPS fixes and the not-asked rule applied, sorted so a bounding-box read fetches only what it touches. [`script/build-rhomis.py`](script/build-rhomis.py) rebuilds them from the source.
