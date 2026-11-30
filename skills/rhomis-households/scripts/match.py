@@ -30,7 +30,7 @@ POPULATION = ["income_ppp", "land_cultivated_ha"]
 
 
 def around_points(con, a):
-    """Households within the radius of any point, with km to the nearest; returns the radius used."""
+    """Households within the radius of any point, with km to the nearest."""
     con.execute("""create macro km(lat1, lon1, lat2, lon2) as 2 * 6371 * asin(sqrt(
       sin(radians(lat2 - lat1) / 2) ^ 2
       + cos(radians(lat1)) * cos(radians(lat2)) * sin(radians(lon2 - lon1) / 2) ^ 2))""")
@@ -40,7 +40,8 @@ def around_points(con, a):
       select h.*, min(km(h.cell_lat, h.cell_lon, p.lat, p.lon)) as km
       from '{a.households}' h
       join read_csv('{a.points}') p
-        on abs(h.cell_lat - p.lat) < {deg} and abs(h.cell_lon - p.lon) < {deg}
+        on abs(h.cell_lat - p.lat) < {deg}
+       and abs(h.cell_lon - p.lon) < {deg} / cos(radians(p.lat))  -- a degree of longitude shrinks away from the equator
       where h.cell_lat is not null
       group by all""")
     n_default = con.sql(f"select count(*) from near where km <= {a.radius}").fetchall()[0][0]
