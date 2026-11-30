@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["duckdb", "numpy", "pandas", "pyarrow"]
+# dependencies = ["duckdb", "numpy", "pandas"]
 # ///
 """The evidence behind two decisions in docs/SOURCES.md, run on the built tables.
 
