@@ -1,6 +1,6 @@
 ---
 name: rhomis-households
-description: Who lives around a set of points, from the RHoMIS household survey (53,144 farm households, 33 countries, 2015-2022). Use when a user wants the farm population near trial sites, villages or any coordinates, wants to size or describe a group of farmers (smallholders, market-oriented, women-led, food insecure), or asks whether trial farmers look like the people around them. No key needed.
+description: Who lives around a set of points, from the RHoMIS household survey (53,144 farm households, 33 countries, 2015-2023). Use when a user wants the farm population near trial sites, villages or any coordinates, wants to size or describe a group of farmers (smallholders, market-oriented, women-led, food insecure), or asks whether trial farmers look like the people around them. No key needed.
 ---
 
 # RHoMIS households around points

@@ -20,7 +20,7 @@ This is the socioeconomic layer of [maniva](https://github.com/AgrDataSci/maniva
 
 | Source | What | Resolution | Access |
 |---|---|---|---|
-| RHoMIS v2.0 | 53,144 farm households, 33 countries, 2015-2022: who, land, livestock, crops, income, food security, poverty | 0.1° cells | CC0, Harvard Dataverse |
+| RHoMIS v2.0 | 53,144 farm households, 33 countries, 2015-2023: who, land, livestock, crops, income, food security, poverty | 0.1° cells | CC0, Harvard Dataverse |
 
 Each source keeps its own licence and terms of use. Every decision that changes a value is in [docs/SOURCES.md](docs/SOURCES.md).
 

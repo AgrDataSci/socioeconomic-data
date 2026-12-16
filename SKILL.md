@@ -15,7 +15,7 @@ Write maniva and tricot in lowercase, always, including headings, table cells an
 
 | Need | Skill | Source | Status |
 |---|---|---|---|
-| Farm households around points: who, land, livestock, market orientation, welfare | [rhomis-households](skills/rhomis-households/SKILL.md) | RHoMIS v2.0, 53,144 households, 33 countries, 2015-2022 | ready |
+| Farm households around points: who, land, livestock, market orientation, welfare | [rhomis-households](skills/rhomis-households/SKILL.md) | RHoMIS v2.0, 53,144 households, 33 countries, 2015-2023 | ready |
 
 ## Points
 
