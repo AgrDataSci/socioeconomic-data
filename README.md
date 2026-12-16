@@ -71,8 +71,8 @@ ln -s "$PWD"/socioeconomic-data/skills/* ~/.claude/skills/
 
 ## Cite
 
-Cite with [CITATION.cff](CITATION.cff), and the source named in each skill.
+Cite with [CITATION.cff](CITATION.cff), and the source named in each skill. For the tables this is a request, not a condition: CC0 asks nothing of users.
 
 ## License
 
-Code is released under the [MIT License](LICENSE), with rights held by the International Plant Genetic Resources Institute (Bioversity International). Documentation is CC BY 4.0. The tables derive from RHoMIS, CC0 1.0, and are CC0 1.0.
+Code is released under the [MIT License](LICENSE), with rights held by the International Plant Genetic Resources Institute (Bioversity International). Documentation is CC BY 4.0. The tables in `data/` derive from RHoMIS, CC0 1.0, and are CC0 1.0 ([data/LICENSE](data/LICENSE)).

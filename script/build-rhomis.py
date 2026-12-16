@@ -151,7 +151,8 @@ COPY (
   LEFT JOIN inputs i USING (id_unique, crop)
   LEFT JOIN inputs_asked a USING (id_proj, iso)
   ORDER BY id_unique, position
-) TO 'data/rhomis_crops.parquet' (FORMAT parquet, COMPRESSION zstd);
+) TO 'data/rhomis_crops.parquet' (FORMAT parquet, COMPRESSION zstd,
+  KV_METADATA {license: 'CC0-1.0', source: 'https://doi.org/10.7910/DVN/WS38SA'});
 
 -- A project that asked the food security module has at least one insecure household.
 -- Where every household is 'food_secure' the module was skipped and the answer is NULL.
@@ -198,7 +199,8 @@ COPY (
   LEFT JOIN (SELECT id_unique, sum(sold_kg) / nullif(sum(harvest_kg), 0) AS harvest_sold_share
              FROM 'data/rhomis_crops.parquet' GROUP BY 1) c USING (id_unique)
   ORDER BY iso, cell_lat, cell_lon, id_unique
-) TO 'data/rhomis_households.parquet' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 4096);
+) TO 'data/rhomis_households.parquet' (FORMAT parquet, COMPRESSION zstd, ROW_GROUP_SIZE 4096,
+  KV_METADATA {license: 'CC0-1.0', source: 'https://doi.org/10.7910/DVN/WS38SA'});
 """
 
 SUMMARY = """

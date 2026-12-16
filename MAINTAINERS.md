@@ -13,6 +13,8 @@ uv run script/check-rhomis.py   # GPS outliers (should be none) and the Moran's 
 
 The first build keeps a parquet copy of the source in `raw/` (ignored by git), so later builds take seconds. Never edit `data/` by hand. Record any change that alters a value in `docs/SOURCES.md`.
 
+`data/` is CC0 1.0 (`data/LICENSE`). Only build it from CC0 or public-domain sources: a table derived from a CC BY source cannot be released as CC0.
+
 ## Release
 
 1. Update `version` and `date-released` in `CITATION.cff`.
