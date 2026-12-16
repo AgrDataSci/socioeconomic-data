@@ -33,14 +33,6 @@ GPS_FIXES = """CASE
 END"""
 
 
-def md5(path):
-    h = hashlib.md5()
-    with open(path, "rb") as f:
-        while chunk := f.read(1 << 20):
-            h.update(chunk)
-    return h.hexdigest()
-
-
 def fetch(con):
     """Download each CSV once, check it, convert to parquet and delete the CSV."""
     RAW.mkdir(parents=True, exist_ok=True)
@@ -51,7 +43,9 @@ def fetch(con):
         csv = RAW / f"{name}.csv"
         print(f"downloading {name} ...")
         urllib.request.urlretrieve(f"{DATAVERSE}/{file_id}", csv)
-        if md5(csv) != checksum:
+        with open(csv, "rb") as f:
+            digest = hashlib.file_digest(f, "md5").hexdigest()
+        if digest != checksum:
             raise SystemExit(f"{csv}: MD5 does not match Dataverse v2.0")
         # R exports, so "NA" is missing. That would erase Namibia's ISO code, so fail if it appears.
         namibia = f"FROM read_csv('{csv}', all_varchar = true) SELECT count(*) WHERE country ILIKE 'namibia'"

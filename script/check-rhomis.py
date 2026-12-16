@@ -132,15 +132,14 @@ def coverage(hh, points):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--points", help="CSV with iso, lat, lon: report match coverage for these")
-    ap.add_argument("--households", default=HH)
     args = ap.parse_args()
     con = duckdb.connect()
-    gps = gps_outliers(con, args.households)
+    gps = gps_outliers(con, HH)
     print(f"== {len(gps)} cells more than 50 km outside their country ==")
     if len(gps):
         print(gps.to_string(index=False))
 
-    hh = con.sql(f"select * from '{args.households}' where cell_lat is not null").df()
+    hh = con.sql(f"select * from '{HH}' where cell_lat is not null").df()
 
     corr = correlogram(hh)
     print("\n== Moran's I of cell means by distance band (cells with >= 5 households) ==")

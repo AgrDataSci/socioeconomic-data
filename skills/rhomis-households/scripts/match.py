@@ -6,7 +6,7 @@
 any point, widened to 50 km when that gives fewer than 30. Writes the households and prints what
 the population looks like.
 
-    uv run match.py points.csv households.parquet [--radius 25 --fallback 50 --min-households 30]
+    uv run match.py points.csv households.parquet
     uv run match.py households.parquet --bbox 29.5,-2.3,30.3,-1.7   # min lon, min lat, max lon, max lat
 
 points.csv needs columns id, lat, lon. Households come from GitHub unless --households
@@ -27,6 +27,7 @@ PLACE = [
     "livestock_tlu",
 ]
 POPULATION = ["income_ppp", "land_cultivated_ha"]
+RADIUS, FALLBACK, MIN_HOUSEHOLDS = 25, 50, 30  # km, km, households
 
 
 def around_points(con, a):
@@ -34,7 +35,7 @@ def around_points(con, a):
     con.execute("""create macro km(lat1, lon1, lat2, lon2) as 2 * 6371 * asin(sqrt(
       sin(radians(lat2 - lat1) / 2) ^ 2
       + cos(radians(lat1)) * cos(radians(lat2)) * sin(radians(lon2 - lon1) / 2) ^ 2))""")
-    deg = a.fallback / 100  # 1 degree is about 111 km; a loose box before the exact distance
+    deg = FALLBACK / 100  # 1 degree is about 111 km; a loose box before the exact distance
     con.execute(f"""
       create table near as
       select h.*, min(km(h.cell_lat, h.cell_lon, p.lat, p.lon)) as km
@@ -44,8 +45,8 @@ def around_points(con, a):
        and abs(h.cell_lon - p.lon) < {deg} / cos(radians(p.lat))  -- a degree of longitude shrinks away from the equator
       where h.cell_lat is not null
       group by all""")
-    n_default = con.sql(f"select count(*) from near where km <= {a.radius}").fetchall()[0][0]
-    radius = a.radius if n_default >= a.min_households else a.fallback
+    n_default = con.sql(f"select count(*) from near where km <= {RADIUS}").fetchall()[0][0]
+    radius = RADIUS if n_default >= MIN_HOUSEHOLDS else FALLBACK
     con.execute(
         f"copy (select * from near where km <= {radius} order by km) to '{a.out}' (format parquet)"
     )
@@ -59,7 +60,7 @@ def in_bbox(con, a):
       where cell_lat between {s} and {n} and cell_lon between {w} and {e})
       to '{a.out}' (format parquet)""")
     km_wide = max(n - s, (e - w) * math.cos(math.radians((n + s) / 2))) * 111
-    return f"in the {km_wide:.0f} km box", km_wide > 2 * a.radius
+    return f"in the {km_wide:.0f} km box", km_wide > 2 * RADIUS
 
 
 def main():
@@ -68,9 +69,6 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--bbox", help="min lon,min lat,max lon,max lat instead of points")
     ap.add_argument("--households", default=DATA)
-    ap.add_argument("--radius", type=float, default=25)
-    ap.add_argument("--fallback", type=float, default=50)
-    ap.add_argument("--min-households", type=int, default=30)
     a = ap.parse_args()
     if bool(a.points) == bool(a.bbox):
         ap.error("give either a points CSV or --bbox")
@@ -82,8 +80,8 @@ def main():
         f"select count(*), string_agg(distinct id_proj, ', '), min(year) || '-' || max(year) from '{a.out}'"
     ).fetchall()[0]
     print(f"{n} households {where} (projects {projects}, {years})")
-    if n < a.min_households:
-        print(f"fewer than {a.min_households}: describe the country, not the place")
+    if n < MIN_HOUSEHOLDS:
+        print(f"fewer than {MIN_HOUSEHOLDS}: describe the country, not the place")
     quartiles = POPULATION
     if too_wide:
         print("box wider than one place: every indicator as a distribution, no place medians")
