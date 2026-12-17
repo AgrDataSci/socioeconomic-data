@@ -17,6 +17,12 @@ The surveys of trial participants are built from two private repositories of the
 uv run script/build-tricot-linked.py --socioeco-tricot ../socioeco-tricot --tricot-data-raw ../tricot-data-raw
 ```
 
+Then match the trial sites of tricot-data to the households. Run it again after every tricot-data release.
+
+```sh
+uv run script/build-geo-links.py        # writes data/tricot-linked/trial_sites.parquet and trial_site_cells.parquet
+```
+
 Then rewrite the pages that are generated from the tables.
 
 ```sh

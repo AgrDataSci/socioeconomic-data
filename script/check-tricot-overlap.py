@@ -71,6 +71,7 @@ def table(df, right=()):
 ap = argparse.ArgumentParser()
 ap.add_argument("--sites", default=SITES)
 ap.add_argument("--read-on", default=dt.date.today().isoformat())
+ap.add_argument("--source", default="the public tricot-data release")
 a = ap.parse_args()
 
 con = duckdb.connect()
@@ -81,6 +82,7 @@ svars = con.sql(f"select * from '{a.sites}'").df()
 hh = pd.read_parquet("data/rhomis_households.parquet")
 cr = pd.read_parquet("data/rhomis_crops.parquet")
 links = pd.read_parquet("data/tricot-linked/links.parquet")
+ts = pd.read_parquet("data/tricot-linked/trial_sites.parquet")
 xw = pd.read_csv("script/tricot-crops.csv")
 n_mapped = pd.read_csv("script/rhomis-crops.csv").crop.dropna().nunique()
 hh["iso3"], cr["iso3"] = hh.iso.map(ISO3), cr.iso.map(ISO3)
@@ -177,15 +179,25 @@ for c in ("households", "sites"):
     lt[c] = lt[c].map(n)
 linked_table = table(lt.rename(columns={"iso3": "country", "trial_id": "trial"}), ["households", "sites"])
 
+gt = ts.groupby("link").agg(trials=("trial_id", "nunique"), sites=("site_id", "size"), enough=("enough_households", "sum"), crops=("crop", "nunique"), countries=("iso3", "nunique")).reindex(["id", "place", "none"]).fillna(0).astype(int).reset_index()
+gt["link"] = gt.link.map({"id": "linked by household", "place": "linked by place", "none": "not linked"})
+for c in ("trials", "sites", "enough"):
+    gt[c] = gt[c].map(n)
+groups_table = table(gt.rename(columns={"link": "group", "sites": "trial sites", "enough": "sites with 30 or more households nearby"}), ["trials", "trial sites", "sites with 30 or more households nearby", "crops", "countries"])
+pt = ts[ts.link == "place"].groupby(["crop", "iso3"]).agg(trials=("trial_id", "nunique"), sites=("site_id", "size"), enough=("enough_households", "sum"), crop_near=("households_trial_crop", lambda s: int((s >= MIN_SAME_CROP).sum()))).sort_values("sites", ascending=False).head(10).reset_index()
+for c in ("sites", "enough", "crop_near"):
+    pt[c] = pt[c].map(n)
+place_table = table(pt.rename(columns={"iso3": "country", "sites": "sites linked", "enough": "with 30 or more households", "crop_near": "with the trial crop nearby"}), ["trials", "sites linked", "with 30 or more households", "with the trial crop nearby"])
+
 md = f"""# Where RHoMIS and tricot meet
 
-*Written by [`script/check-tricot-overlap.py`](../script/check-tricot-overlap.py) from the tables in `data/` and the public tricot-data release read on {a.read_on}. Do not edit by hand. The full table is [`tricot-overlap.csv`](tricot-overlap.csv).*
+*Written by [`script/check-tricot-overlap.py`](../script/check-tricot-overlap.py) from the tables in `data/` and {a.source} read on {a.read_on}. Do not edit by hand. The full table is [`tricot-overlap.csv`](tricot-overlap.csv).*
 
 This page shows which crops and places the household survey and the tricot trials share. It is the evidence for linking the two datasets. RHoMIS households are not the trial farmers. They describe the farm population around a trial site.
 
 ## In short
 
-- [tricot-data](https://github.com/AgrDataSci/tricot-data) holds {n(sites.trial_id.nunique())} trials and {n(len(sites))} sites on {sites.crop.nunique()} crops in {sites.iso3.nunique()} countries. {n(len(sg))} sites have coordinates.
+- tricot-data holds {n(sites.trial_id.nunique())} trials and {n(len(sites))} sites on {sites.crop.nunique()} crops in {sites.iso3.nunique()} countries. {n(len(sg))} sites have coordinates.
 - RHoMIS holds {n(len(hh))} households in {hh.iso3.nunique()} countries. {n(len(hg))} have coordinates, in {n(len(cells))} cells of 0.1 degree.
 - The two share {len(shared)} countries ({", ".join(shared)}). {n(in_country)} tricot sites ({in_country / len(sites):.0%}) are in one of them. tricot countries without RHoMIS households are {", ".join(tricot_only)}.
 - {n(c25)} sites with coordinates ({c25 / len(sg):.0%}) have {MIN_HOUSEHOLDS} or more RHoMIS households within 25 km, and {n(c50)} ({c50 / len(sg):.0%}) within 50 km. That is the rule of the [`rhomis-households`](../skills/rhomis-households/SKILL.md) skill.
@@ -202,6 +214,20 @@ maniva connects its data layers through what was tested, where and when.
 | what | `crop`, one key per crop | `crop` in `rhomis_crops`, partly in tricot names | Partly. See the crop names below |
 | when | planting and assessment dates | survey `year`, 2015 to 2023 | Loose. A survey describes the population in its year, not the trial season |
 | who | pseudonymous site and participant | `id_unique` per household | Exists for {links.trial_id.nunique()} trials, through `data/tricot-linked/links.parquet`. Elsewhere the households are not the trial farmers |
+
+## Two groups of linked trials
+
+Every trial site is in [`data/tricot-linked/trial_sites.parquet`](../data/tricot-linked/trial_sites.parquet), with a `link` column.
+
+{groups_table}
+
+- **Linked by household** (`link` is `id`). The participant's own household answered a survey. The join is exact, through `links.parquet`.
+- **Linked by place** (`link` is `place`). RHoMIS households were surveyed within 50 km of the site. The table gives how many, how many grow the trial crop, and the medians of the indicators that describe a place. `trial_site_cells.parquet` lists the RHoMIS cells behind each site. These households are neighbours of the trial, not its participants.
+- **Not linked** (`link` is `none`). No surveyed household within 50 km, or the site has no coordinates.
+
+Linked by place, the ten crop and country pairs with the most sites.
+
+{place_table}
 
 ## Households that took part in trials
 

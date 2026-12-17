@@ -33,8 +33,10 @@ This page says what socioeconomic-data holds, so you can judge whether it fits y
 
 | [`data/tricot-linked/households.parquet`](data/tricot-linked/households.parquet) | household and survey round | 4,656 | 21 | 0.06 MB |
 | [`data/tricot-linked/links.parquet`](data/tricot-linked/links.parquet) | household and trial site | 1,810 | 8 | 0.02 MB |
+| [`data/tricot-linked/trial_sites.parquet`](data/tricot-linked/trial_sites.parquet) | trial site of tricot-data | 120,585 | 22 | 0.62 MB |
+| [`data/tricot-linked/trial_site_cells.parquet`](data/tricot-linked/trial_site_cells.parquet) | trial site and RHoMIS cell within the radius | 365,135 | 6 | 0.91 MB |
 
-All are keyed by `id_unique`. Every decision that changes a value is in [docs/SOURCES.md](docs/SOURCES.md).
+The household tables are keyed by `id_unique` and the trial site tables by `site_id`. Every decision that changes a value is in [docs/SOURCES.md](docs/SOURCES.md).
 
 ## By country
 
@@ -152,6 +154,18 @@ The 40 crop names with the most households, of 191. A household lists up to eigh
 | Food security and poverty | `poverty_likelihood` | 19,773 | 37% | 20 |
 
 Each crop row holds the harvest, the amounts sold and eaten, income and price, what the crop is used for, who controls its revenue and consumption, and whether it got improved seed, fertiliser, irrigation, pesticides or storage.
+
+## On-farm trials linked to households
+
+`trial_sites.parquet` holds every trial site of tricot-data, 120,585 sites of 714 trials, in two linked groups.
+
+| group | `link` | trials | trial sites | with 30 or more households nearby |
+|---|---|---:|---:|---:|
+| Linked by household. The participant's own household answered a survey | `id` | 7 | 1,378 | 1,192 |
+| Linked by place. RHoMIS households surveyed within 50 km of the site | `place` | 422 | 60,992 | 52,173 |
+| Not linked | `none` | 494 | 58,215 | 0 |
+
+For a site linked by place the table gives the radius used, the number of households, how many grow the trial crop, the projects and years they come from, and the medians of the six indicators that describe a place. The medians are filled only with 30 or more households. `trial_site_cells.parquet` lists the RHoMIS cells behind each site, to fetch the households themselves.
 
 ## tricot-linked surveys
 

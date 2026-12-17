@@ -24,7 +24,7 @@ from matplotlib.lines import Line2D
 
 BORDERS = Path("raw/ne_110m_countries.geojson")
 BORDERS_URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson"
-TEAL, ORANGE, GREY = "#1b9e77", "#d95f02", "#6B6B6B"  # ColorBrewer Dark2, the suite's data colours
+TEAL, ORANGE, PURPLE, GREY = "#1b9e77", "#d95f02", "#7570b3", "#6B6B6B"  # ColorBrewer Dark2, the suite's data colours
 REGION = {
     "West Africa": ["BF", "CI", "GH", "GM", "ML", "NE", "NG", "SL", "SN"],
     "East Africa": ["BI", "ET", "KE", "KM", "RW", "TZ", "UG"],
@@ -65,6 +65,7 @@ def table(df, right=()):
 hh = pd.read_parquet("data/rhomis_households.parquet")
 cr = pd.read_parquet("data/rhomis_crops.parquet")
 th = pd.read_parquet("data/tricot-linked/households.parquet")
+ts = pd.read_parquet("data/tricot-linked/trial_sites.parquet")
 assert set(hh.iso) == {i for v in REGION.values() for i in v}, "put every country in one REGION"
 
 # ---- map ------------------------------------------------------------------------------------
@@ -98,9 +99,13 @@ def area(count):
 c = cells(hh)
 x, y = eqearth(c.lo, c.la)
 ax.scatter(x, y, s=area(c.n), color=TEAL, alpha=0.6, linewidth=0, zorder=3)
-t = cells(th)
+sites = ts.rename(columns={"site_cell_lat": "cell_lat", "site_cell_lon": "cell_lon"})
+t = cells(sites[sites.link == "place"])
 x, y = eqearth(t.lo, t.la)
-ax.scatter(x, y, s=42, marker="D", facecolor="none", edgecolor=ORANGE, linewidth=1.1, zorder=4)
+ax.scatter(x, y, s=7, marker="s", color=PURPLE, linewidth=0, zorder=4)
+t = cells(sites[sites.link == "id"])
+x, y = eqearth(t.lo, t.la)
+ax.scatter(x, y, s=42, marker="D", facecolor="none", edgecolor=ORANGE, linewidth=1.2, zorder=5)
 x0, _ = eqearth(-104, 0)
 x1, _ = eqearth(130, 0)
 _, y0 = eqearth(0, -37)
@@ -109,11 +114,12 @@ ax.set_xlim(x0, x1)
 ax.set_ylim(y0, y1)
 ax.set_aspect("equal")
 ax.axis("off")
-ax.set_title("Where the household surveys were run", loc="left", fontsize=9, pad=6)
+ax.set_title("Household surveys and the on-farm trials they link to", loc="left", fontsize=9, pad=6)
 handles = [Line2D([], [], marker="o", linestyle="", color=TEAL, alpha=0.6, markeredgewidth=0, markersize=np.sqrt(area(k)), label=f"{n(k)} RHoMIS households") for k in (10, 100, 1000)]
-handles.append(Line2D([], [], marker="D", linestyle="", markerfacecolor="none", markeredgecolor=ORANGE, markeredgewidth=1.1, markersize=5.5, label="tricot trial participants"))
-ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.635, 0.0), frameon=False, fontsize=8, labelspacing=1.0, borderpad=0.2, handletextpad=0.9)
-fig.text(0.008, 0.012, "Each circle is a cell of 0.5 degree. Equal Earth projection.", ha="left", va="bottom", fontsize=7, color=GREY)
+handles.append(Line2D([], [], marker="D", linestyle="", markerfacecolor="none", markeredgecolor=ORANGE, markeredgewidth=1.2, markersize=5.5, label="on-farm trial, linked by household"))
+handles.append(Line2D([], [], marker="s", linestyle="", color=PURPLE, markeredgewidth=0, markersize=3.2, label="on-farm trial, linked by place"))
+ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.635, 0.0), frameon=False, fontsize=8, labelspacing=0.8, borderpad=0.2, handletextpad=0.9)
+fig.text(0.008, 0.012, "Each mark is a cell of 0.5 degree. Equal Earth projection.", ha="left", va="bottom", fontsize=7, color=GREY)
 fig.subplots_adjust(left=0.005, right=0.995, top=0.93, bottom=0.03)
 fig.savefig("docs/coverage-map.png")
 plt.close(fig)
@@ -144,13 +150,28 @@ crops = pd.DataFrame({
     "use improved seed": top.seed.map("{:.0%}".format),
 })  # fmt: skip
 tri = th[th.survey.str.startswith("trifinio")]
+grp = []
+for key, label, how in (("id", "Linked by household", "The participant's own household answered a survey"), ("place", "Linked by place", "RHoMIS households surveyed within 50 km of the trial site")):
+    g = ts[ts.link == key]
+    grp.append({
+        "group": label, "how": how, "trials": n(g.trial_id.nunique()), "trial sites": n(len(g)), "crops": g.crop.nunique(), "countries": g.iso3.nunique(),
+        "sites with 30 or more households nearby": n(g.enough_households.sum()),
+    })  # fmt: skip
+grp = pd.DataFrame(grp)
+nolink = ts[ts.link == "none"]
 
 block = f"""<!-- summary:start -->
 ## At a glance
 
-![Map of the tropics in the Equal Earth projection. Teal circles show where the {n(len(hh))} RHoMIS households were surveyed, in {hh.iso.nunique()} countries of Africa, Asia and Latin America, with larger circles for more households. Orange diamonds mark the surveys of tricot trial participants in Central America and Rwanda.](docs/coverage-map.png)
+![Map of the tropics in the Equal Earth projection. Teal circles show where the {n(len(hh))} RHoMIS households were surveyed, in {hh.iso.nunique()} countries of Africa, Asia and Latin America, with larger circles for more households. Orange diamonds mark on-farm trials whose participants answered a household survey, in Central America, Nigeria and Rwanda. Small purple squares mark on-farm trial sites with surveyed households within 50 km.](docs/coverage-map.png)
 
-**Where.** {n(len(hh))} households in {hh.iso.nunique()} countries, surveyed from {hh.year.min()} to {hh.year.max()} by {hh.id_proj.nunique()} projects. The teal circles are the RHoMIS survey. The orange diamonds are the {n(th.household_id.nunique())} households that took part in tricot trials or were their controls.
+**Where.** {n(len(hh))} households in {hh.iso.nunique()} countries, surveyed from {hh.year.min()} to {hh.year.max()} by {hh.id_proj.nunique()} projects. The teal circles are the RHoMIS survey.
+
+**Linked to on-farm trials.** Every trial site of [tricot-data](https://github.com/AgrDataSci/tricot-data) is matched to the households, in two groups.
+
+{table(grp, list(grp.columns[2:]))}
+
+The orange diamonds are the first group and the purple squares the second. {n(len(nolink))} trial sites have no surveyed household within 50 km, or no coordinates. [`docs/TRICOT-OVERLAP.md`](docs/TRICOT-OVERLAP.md) lists the links by crop and country.
 
 **What they grow.** The 12 crops most households report, of {cr.crop.nunique()} crop names. A household lists up to eight crops.
 
@@ -162,7 +183,7 @@ block = f"""<!-- summary:start -->
 
 Read these as a description of the households surveyed, not of the countries. Projects chose their own areas and did not sample to represent a country. "n.a." means fewer than 100 households were asked. Household sizes of zero, which the source records for {n((hh.hh_size == 0).sum())} households, are left out of the median. [`AVAILABLE-DATA.md`](AVAILABLE-DATA.md) has the numbers by country.
 
-**Trial participants.** In the Trifinio region of Guatemala, Honduras and El Salvador, {n(tri.household_id.nunique())} households were surveyed in 2015 and {n((tri.groupby("household_id").size() == 2).sum())} of them again in 2018, around common bean trials. In Rwanda, {n((th.iso == "RW").sum())} households of cassava and potato trials were surveyed in 2020 and 2021. Each links to its trial site in tricot-data.
+**Households of trial participants.** In the Trifinio region of Guatemala, Honduras and El Salvador, {n(tri.household_id.nunique())} households were surveyed in 2015 and {n((tri.groupby("household_id").size() == 2).sum())} of them again in 2018, around common bean trials. In Rwanda, {n((th.iso == "RW").sum())} households of cassava and potato trials were surveyed in 2020 and 2021. Each links to its trial site in tricot-data.
 <!-- summary:end -->"""
 
 readme = Path("README.md").read_text()

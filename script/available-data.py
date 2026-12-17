@@ -42,6 +42,8 @@ hh = pd.read_parquet("data/rhomis_households.parquet")
 cr = pd.read_parquet("data/rhomis_crops.parquet")
 th = pd.read_parquet("data/tricot-linked/households.parquet")
 tl = pd.read_parquet("data/tricot-linked/links.parquet")
+ts = pd.read_parquet("data/tricot-linked/trial_sites.parquet")
+tc = pd.read_parquet("data/tricot-linked/trial_site_cells.parquet")
 SURVEY = {
     "trifinio_baseline_2015": "Trifinio baseline (Guatemala, Honduras, El Salvador)",
     "trifinio_endline_2018": "Trifinio endline (same households)",
@@ -122,8 +124,10 @@ This page says what socioeconomic-data holds, so you can judge whether it fits y
 
 | [`data/tricot-linked/households.parquet`](data/tricot-linked/households.parquet) | household and survey round | {n(len(th))} | {th.shape[1]} | {Path("data/tricot-linked/households.parquet").stat().st_size / 1e6:.2f} MB |
 | [`data/tricot-linked/links.parquet`](data/tricot-linked/links.parquet) | household and trial site | {n(len(tl))} | {tl.shape[1]} | {Path("data/tricot-linked/links.parquet").stat().st_size / 1e6:.2f} MB |
+| [`data/tricot-linked/trial_sites.parquet`](data/tricot-linked/trial_sites.parquet) | trial site of tricot-data | {n(len(ts))} | {ts.shape[1]} | {Path("data/tricot-linked/trial_sites.parquet").stat().st_size / 1e6:.2f} MB |
+| [`data/tricot-linked/trial_site_cells.parquet`](data/tricot-linked/trial_site_cells.parquet) | trial site and RHoMIS cell within the radius | {n(len(tc))} | {tc.shape[1]} | {Path("data/tricot-linked/trial_site_cells.parquet").stat().st_size / 1e6:.2f} MB |
 
-All are keyed by `id_unique`. Every decision that changes a value is in [docs/SOURCES.md](docs/SOURCES.md).
+The household tables are keyed by `id_unique` and the trial site tables by `site_id`. Every decision that changes a value is in [docs/SOURCES.md](docs/SOURCES.md).
 
 ## By country
 
@@ -140,6 +144,18 @@ The 40 crop names with the most households, of {cr.crop.nunique()}. A household 
 {table(cover, ["households with a value", "share", "countries"])}
 
 Each crop row holds the harvest, the amounts sold and eaten, income and price, what the crop is used for, who controls its revenue and consumption, and whether it got improved seed, fertiliser, irrigation, pesticides or storage.
+
+## On-farm trials linked to households
+
+`trial_sites.parquet` holds every trial site of tricot-data, {n(len(ts))} sites of {n(ts.trial_id.nunique())} trials, in two linked groups.
+
+| group | `link` | trials | trial sites | with 30 or more households nearby |
+|---|---|---:|---:|---:|
+| Linked by household. The participant's own household answered a survey | `id` | {n(ts[ts.link == "id"].trial_id.nunique())} | {n((ts.link == "id").sum())} | {n(ts[ts.link == "id"].enough_households.sum())} |
+| Linked by place. RHoMIS households surveyed within 50 km of the site | `place` | {n(ts[ts.link == "place"].trial_id.nunique())} | {n((ts.link == "place").sum())} | {n(ts[ts.link == "place"].enough_households.sum())} |
+| Not linked | `none` | {n(ts[ts.link == "none"].trial_id.nunique())} | {n((ts.link == "none").sum())} | 0 |
+
+For a site linked by place the table gives the radius used, the number of households, how many grow the trial crop, the projects and years they come from, and the medians of the six indicators that describe a place. The medians are filled only with 30 or more households. `trial_site_cells.parquet` lists the RHoMIS cells behind each site, to fetch the households themselves.
 
 ## tricot-linked surveys
 

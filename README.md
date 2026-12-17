@@ -49,9 +49,18 @@ One caution holds for the RHoMIS survey. Its households are the farm population 
 <!-- summary:start -->
 ## At a glance
 
-![Map of the tropics in the Equal Earth projection. Teal circles show where the 53,144 RHoMIS households were surveyed, in 33 countries of Africa, Asia and Latin America, with larger circles for more households. Orange diamonds mark the surveys of tricot trial participants in Central America and Rwanda.](docs/coverage-map.png)
+![Map of the tropics in the Equal Earth projection. Teal circles show where the 53,144 RHoMIS households were surveyed, in 33 countries of Africa, Asia and Latin America, with larger circles for more households. Orange diamonds mark on-farm trials whose participants answered a household survey, in Central America, Nigeria and Rwanda. Small purple squares mark on-farm trial sites with surveyed households within 50 km.](docs/coverage-map.png)
 
-**Where.** 53,144 households in 33 countries, surveyed from 2015 to 2023 by 80 projects. The teal circles are the RHoMIS survey. The orange diamonds are the 2,776 households that took part in tricot trials or were their controls.
+**Where.** 53,144 households in 33 countries, surveyed from 2015 to 2023 by 80 projects. The teal circles are the RHoMIS survey.
+
+**Linked to on-farm trials.** Every trial site of [tricot-data](https://github.com/AgrDataSci/tricot-data) is matched to the households, in two groups.
+
+| group | how | trials | trial sites | crops | countries | sites with 30 or more households nearby |
+|---|---|---:|---:|---:|---:|---:|
+| Linked by household | The participant's own household answered a survey | 7 | 1,378 | 3 | 5 | 1,192 |
+| Linked by place | RHoMIS households surveyed within 50 km of the trial site | 422 | 60,992 | 49 | 20 | 52,173 |
+
+The orange diamonds are the first group and the purple squares the second. 58,215 trial sites have no surveyed household within 50 km, or no coordinates. [`docs/TRICOT-OVERLAP.md`](docs/TRICOT-OVERLAP.md) lists the links by crop and country.
 
 **What they grow.** The 12 crops most households report, of 191 crop names. A household lists up to eight crops.
 
@@ -85,7 +94,7 @@ One caution holds for the RHoMIS survey. Its households are the farm population 
 
 Read these as a description of the households surveyed, not of the countries. Projects chose their own areas and did not sample to represent a country. "n.a." means fewer than 100 households were asked. Household sizes of zero, which the source records for 2,926 households, are left out of the median. [`AVAILABLE-DATA.md`](AVAILABLE-DATA.md) has the numbers by country.
 
-**Trial participants.** In the Trifinio region of Guatemala, Honduras and El Salvador, 2,331 households were surveyed in 2015 and 1,880 of them again in 2018, around common bean trials. In Rwanda, 445 households of cassava and potato trials were surveyed in 2020 and 2021. Each links to its trial site in tricot-data.
+**Households of trial participants.** In the Trifinio region of Guatemala, Honduras and El Salvador, 2,331 households were surveyed in 2015 and 1,880 of them again in 2018, around common bean trials. In Rwanda, 445 households of cassava and potato trials were surveyed in 2020 and 2021. Each links to its trial site in tricot-data.
 <!-- summary:end -->
 
 ---
@@ -116,6 +125,8 @@ In [`data/`](data), read with DuckDB or `arrow` straight from the raw GitHub URL
 | `data/rhomis_crops.parquet` | One row per household and crop, keys `id_unique` and `crop`, 1.2 MB |
 | `data/tricot-linked/households.parquet` | One row per household and survey round for trial participants, key `id_unique` |
 | `data/tricot-linked/links.parquet` | Household to tricot-data `trial_id` and `site_id` |
+| `data/tricot-linked/trial_sites.parquet` | Every trial site of tricot-data, linked by household id, linked by place or not linked, with the households around it |
+| `data/tricot-linked/trial_site_cells.parquet` | Trial site to the RHoMIS cells within its radius |
 | [`docs/SOURCES.md`](docs/SOURCES.md) | Where each source comes from and every decision that changes a value |
 | [`docs/TRICOT-OVERLAP.md`](docs/TRICOT-OVERLAP.md) | The crops and places the households share with the tricot trials |
 
@@ -135,7 +146,7 @@ One folder per skill under `skills/`. Each has a `SKILL.md` an agent reads and a
 The household tables connect to the rest of maniva through the same keys, where and what.
 
 - **[tricot-data](https://github.com/AgrDataSci/tricot-data), by household.** For seven trials the participants answered a household survey. `links.parquet` joins 1,645 households to 1,378 trial sites, so rankings can be read with the household behind them.
-- **[tricot-data](https://github.com/AgrDataSci/tricot-data), by place.** Trial sites are points, so the skill describes the population around any trial. A third of the public tricot sites have 30 or more surveyed households within 25 km. [`docs/TRICOT-OVERLAP.md`](docs/TRICOT-OVERLAP.md) lists the crop and country pairs where the link is strongest, the crop names that still differ and the variables both datasets record.
+- **[tricot-data](https://github.com/AgrDataSci/tricot-data), by place.** Every trial site is already matched to the RHoMIS households within 50 km, in `trial_sites.parquet`. 60,992 sites of 422 trials are linked this way, and 52,173 of them have 30 or more households nearby. [`docs/TRICOT-OVERLAP.md`](docs/TRICOT-OVERLAP.md) lists the crop and country pairs where the link is strongest, the crop names that still differ and the variables both datasets record.
 - **[environment-data](https://github.com/AgrDataSci/environment-data).** Its skills take the same `id`, `lat`, `lon` table, so weather, soil and households for the same points sit side by side.
 - **[tricot-analysis-workflows](https://github.com/AgrDataSci/tricot-analysis-workflows).** Holds the methods for analysing trial data. Household data add who a result applies to.
 

@@ -28,6 +28,8 @@ Read AVAILABLE-DATA.md first, then SKILL.md. RHoMIS households are the populatio
 - [rhomis_crops.parquet](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/rhomis_crops.parquet): one row per household and crop
 - [tricot-linked/households.parquet](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/tricot-linked/households.parquet): one row per household and survey round, trial participants and controls
 - [tricot-linked/links.parquet](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/tricot-linked/links.parquet): household to tricot-data trial_id and site_id
+- [tricot-linked/trial_sites.parquet](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/tricot-linked/trial_sites.parquet): every on-farm trial site of tricot-data, linked by household id, linked by place or not linked, with the households around it
+- [tricot-linked/trial_site_cells.parquet](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/tricot-linked/trial_site_cells.parquet): trial site to the RHoMIS cells within its radius
 - [tricot-crops.csv](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/script/tricot-crops.csv): RHoMIS crop names paired with tricot crop names
 
 ## Related layers
