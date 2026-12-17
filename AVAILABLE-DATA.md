@@ -6,18 +6,23 @@ This page says what socioeconomic-data holds, so you can judge whether it fits y
 
 ## In short
 
-- **One source so far**, the Rural Household Multiple Indicator Survey (RHoMIS), version 2.0, [doi:10.7910/DVN/WS38SA](https://doi.org/10.7910/DVN/WS38SA), CC0 1.0.
+- **Two kinds of data.** The global RHoMIS survey describes the farm population around a place. The tricot-linked surveys were answered by the participants of tricot trials and link to their trial sites.
+- **Global survey.** The Rural Household Multiple Indicator Survey (RHoMIS), version 2.0, [doi:10.7910/DVN/WS38SA](https://doi.org/10.7910/DVN/WS38SA), CC0 1.0.
 - **53,144 farm households** in **33 countries**, from **80 projects**, surveyed from 2015 to 2023.
 - 52,627 households have coordinates, rounded by the source to cells of 0.1 degree, about 11 km.
 - 49,114 households have crop rows, 110,957 rows on 191 crop names.
 - The data are uneven. Projects were not sampled to represent a country, and not every project asked every question. Food security covers 31% of households and poverty likelihood 37%. An empty value means the project did not ask.
-- The households are the farm population around a place. They are never the farmers of a trial.
+- The RHoMIS households are the farm population around a place, not the farmers of a trial, with one exception listed below.
+- **tricot-linked surveys.** 4,656 survey records from 2,776 households in Guatemala, Honduras, El Salvador and Rwanda, CC0 1.0. 1,645 households link to 1,378 trial sites of 7 tricot-data trials, including 268 Nigerian households of the RHoMIS table.
 
 ## Datasets
 
 | Dataset | Source and version | Authors | License | Tables here | Skill |
 |---|---|---|---|---|---|
 | RHoMIS households | [Harvard Dataverse](https://doi.org/10.7910/DVN/WS38SA), version 2.0, released 2026-06-23 | Gorman, L. et al. | CC0 1.0 | `rhomis_households.parquet`, `rhomis_crops.parquet` | [`rhomis-households`](skills/rhomis-households/SKILL.md) |
+| Trifinio baseline, 2015 | [Harvard Dataverse](https://doi.org/10.7910/DVN/PA2BCY) | van Etten, J., de Sousa, K., Hammond, J., Suchini, J. G., Mercado, L., van Wijk, M. | CC0 1.0 | `tricot-linked/households.parquet`, `tricot-linked/links.parquet` | [`tricot-linked-households`](skills/tricot-linked-households/SKILL.md) |
+| Trifinio endline, 2018 | First released here | van Etten, J., de Sousa, K., Hammond, J., Suchini, J. G., Mercado, L., van Wijk, M. | CC0 1.0 | same | same |
+| Rwanda cassava and potato trial surveys, 2020 to 2021 | First released here | Manners, R., Mendes, T., Rukundo, P., Nyirahabimana, H. | CC0 1.0 | same | same |
 
 ## Files
 
@@ -26,7 +31,10 @@ This page says what socioeconomic-data holds, so you can judge whether it fits y
 | [`data/rhomis_households.parquet`](data/rhomis_households.parquet) | household | 53,144 | 33 | 1.4 MB |
 | [`data/rhomis_crops.parquet`](data/rhomis_crops.parquet) | household and crop | 110,957 | 27 | 1.2 MB |
 
-Both are keyed by `id_unique`. Every decision that changes a value is in [docs/SOURCES.md](docs/SOURCES.md).
+| [`data/tricot-linked/households.parquet`](data/tricot-linked/households.parquet) | household and survey round | 4,656 | 21 | 0.06 MB |
+| [`data/tricot-linked/links.parquet`](data/tricot-linked/links.parquet) | household and trial site | 1,810 | 8 | 0.02 MB |
+
+All are keyed by `id_unique`. Every decision that changes a value is in [docs/SOURCES.md](docs/SOURCES.md).
 
 ## By country
 
@@ -144,6 +152,50 @@ The 40 crop names with the most households, of 191. A household lists up to eigh
 | Food security and poverty | `poverty_likelihood` | 19,773 | 37% | 20 |
 
 Each crop row holds the harvest, the amounts sold and eaten, income and price, what the crop is used for, who controls its revenue and consumption, and whether it got improved seed, fertiliser, irrigation, pesticides or storage.
+
+## tricot-linked surveys
+
+These households took part in tricot trials, or were the comparison group of one. Read them with the [`tricot-linked-households`](skills/tricot-linked-households/SKILL.md) skill.
+
+| survey | what | year | households | with coordinates | linked to a trial site |
+|---|---|---:|---:|---:|---:|
+| `trifinio_baseline_2015` | Trifinio baseline (Guatemala, Honduras, El Salvador) | 2015 | 2,331 | 2,331 | 512 |
+| `trifinio_endline_2018` | Trifinio endline (same households) | 2018 | 1,880 | 1,880 | 424 |
+| `rwanda_cassava_2021a` | Rwanda cassava trial, season 2021A | 2021 | 150 | 148 | 149 |
+| `rwanda_potato_2021a` | Rwanda potato trial, season 2021A | 2020 | 147 | 145 | 147 |
+| `rwanda_potato_2021b` | Rwanda potato trial, season 2021B | 2021 | 148 | 145 | 145 |
+
+The Trifinio surveys are a panel. `household_id` is the same in both rounds, and `study_arm` says whether the household received tricot packages, joined a group variety selection, or was a control.
+
+`links.parquet` joins a household to its site in [tricot-data](https://github.com/AgrDataSci/tricot-data) through `trial_id` and `site_id`.
+
+| survey | crop | tricot-data trials | households linked | trial sites |
+|---|---|---|---:|---:|
+| `rhomis_v2_ng_iit_2020` | cassava | `3b1a821a175v`, `c45b42e6842v` | 268 | 433 |
+| `rwanda_cassava_2021a` | cassava | `1e28635f063v` | 149 | 146 |
+| `rwanda_potato_2021a` | potato | `18b89d9040cd` | 147 | 145 |
+| `rwanda_potato_2021b` | potato | `c73ea0d9286f` | 145 | 143 |
+| `trifinio_baseline_2015` | commonbean | `550bd98960dv`, `fe9069b4f5dv` | 512 | 511 |
+| `trifinio_endline_2018` | commonbean | `550bd98960dv`, `fe9069b4f5dv` | 424 | 424 |
+
+Households with a value, per column and survey. An empty cell in the data means the survey did not ask or the source did not compute it.
+
+| column | trifinio baseline 2015 | trifinio endline 2018 | rwanda cassava 2021a | rwanda potato 2021a | rwanda potato 2021b |
+|---|---:|---:|---:|---:|---:|
+| `cell_lat` | 2,331 | 1,880 | 148 | 145 | 145 |
+| `cell_lon` | 2,331 | 1,880 | 148 | 145 | 145 |
+| `study_arm` | 2,331 | 1,880 | 150 | 147 | 148 |
+| `respondent_sex` | 2,331 | 1,880 | 150 | 147 | 148 |
+| `respondent_is_head` | 2,331 | 1,880 | 150 | 147 | 148 |
+| `household_type` | 2,273 | 1,880 | 150 | 147 | 148 |
+| `head_education` | 2,041 | 1,846 | 150 | 147 | 148 |
+| `hh_size` | 2,331 | 1,844 | 150 | 147 | 148 |
+| `land_cultivated_ha` | 0 | 1,809 | 0 | 0 | 0 |
+| `land_owned_ha` | 1,479 | 1,139 | 0 | 0 | 0 |
+| `food_shortage_months` | 2,331 | 1,880 | 0 | 147 | 0 |
+| `hfias_score` | 2,331 | 0 | 0 | 0 | 0 |
+| `hhs_score` | 2,098 | 1,880 | 0 | 0 | 0 |
+| `ppi_score` | 2,331 | 0 | 0 | 0 | 0 |
 
 ## Links to other maniva layers
 

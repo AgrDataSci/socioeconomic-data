@@ -1,10 +1,10 @@
 # Socioeconomic data for research
 
-> Who farms around a place, from published household surveys, as small Parquet tables with AI agent skills that match them to points. First source RHoMIS v2.0 (53,144 farm households, 33 countries, CC0 1.0). The data are redistributed, and each dataset keeps its own authors and license. Socioeconomic data layer of maniva, the AgrDataSci open commons for agricultural research.
+> Who farms around a place, from published household surveys, as small Parquet tables with AI agent skills that match them to points. First source RHoMIS v2.0 (53,144 farm households, 33 countries, CC0 1.0). Also the household surveys of tricot trial participants in Central America and Rwanda, linked to their trial sites. The data are redistributed, and each dataset keeps its own authors and license. Socioeconomic data layer of maniva, the AgrDataSci open commons for agricultural research.
 
 Write maniva and tricot in lowercase, always, including at the start of a sentence. tricot stands for triadic comparison of technology options.
 
-Read AVAILABLE-DATA.md first, then SKILL.md. Households are the population around a place, never the farmers of a trial. Cite the source of every value.
+Read AVAILABLE-DATA.md first, then SKILL.md. RHoMIS households are the population around a place, not the farmers of a trial. The tricot-linked households are trial participants or controls. Cite the source of every value.
 
 ## Core files
 
@@ -20,10 +20,14 @@ Read AVAILABLE-DATA.md first, then SKILL.md. Households are the population aroun
 
 - [rhomis-households](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/skills/rhomis-households/SKILL.md): farm households around points from RHoMIS
 
+- [tricot-linked-households](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/skills/tricot-linked-households/SKILL.md): households of tricot trial participants and controls, joined to their trial sites (Trifinio 2015 and 2018, Rwanda, Nigeria)
+
 ## Data
 
 - [rhomis_households.parquet](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/rhomis_households.parquet): one row per household
 - [rhomis_crops.parquet](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/rhomis_crops.parquet): one row per household and crop
+- [tricot-linked/households.parquet](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/tricot-linked/households.parquet): one row per household and survey round, trial participants and controls
+- [tricot-linked/links.parquet](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/tricot-linked/links.parquet): household to tricot-data trial_id and site_id
 - [tricot-crops.csv](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/script/tricot-crops.csv): RHoMIS crop names paired with tricot crop names
 
 ## Related layers

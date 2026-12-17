@@ -20,6 +20,7 @@ Read [AVAILABLE-DATA.md](https://raw.githubusercontent.com/AgrDataSci/socioecono
 | Need | Skill | Source | Status |
 |---|---|---|---|
 | Farm households around points: who, land, livestock, crops, market orientation, welfare | [rhomis-households](skills/rhomis-households/SKILL.md) | RHoMIS v2.0, 53,144 households, 33 countries, 2015-2023, CC0 1.0 | ready |
+| The households of tricot trial participants and their controls, joined to trial sites: common bean in Guatemala, Honduras and El Salvador (baseline 2015, endline 2018), cassava and potato in Rwanda, cassava in Nigeria | [tricot-linked-households](skills/tricot-linked-households/SKILL.md) | Trifinio and Rwanda trial surveys, 4,656 survey records, and a link table of 1,645 households to 1,378 trial sites, CC0 1.0 | ready |
 | Further household surveys and richer socioeconomic indicators | none yet | to be decided | under development, do not look for it |
 
 Open only the skill the question needs.
@@ -32,13 +33,14 @@ Every skill takes a CSV with `id`, `lat`, `lon` and writes Parquet, so outputs s
 
 [docs/TRICOT-OVERLAP.md](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/docs/TRICOT-OVERLAP.md) lists the crop and country pairs where households and trial sites meet, with the share of sites covered. Read it before promising a link.
 
-- Join by distance, never by district or by household. No household is a trial participant.
+- Seven trials have a household survey of their own participants. For those use `tricot-linked-households`, which joins household to trial site through `links.parquet`.
+- For every other trial, join by distance, never by district or by household. A RHoMIS household is not a trial participant unless `links.parquet` lists it.
 - Crop names in `rhomis_crops.crop` follow tricot names for part of the crops only. For the others use the pairs in [script/tricot-crops.csv](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/script/tricot-crops.csv). `wheat`, `millet`, `eggplant`, `pepper` and `fodder` are broader than the tricot names, so say that the households grow the wider crop.
 - tricot-data records some of the same variables for participants (gender, education, share of the crop sold, who controls sales). Compare them with the households only after handling the differences listed in that file.
 
 ## Rules for every source
 
-1. Households describe the population around a place, not the people at the points. Say so.
+1. RHoMIS households describe the population around a place, not the people at the points. Say so. Households of `tricot-linked-households` are trial participants or controls. Say that instead, and never mix the two in one number.
 2. Report the radius used, the household count, and the projects and years they come from.
 3. Summarise per place only the indicators the skill marks as spatially structured. Report the rest as distributions.
 4. A NULL means the project did not ask. Never read it as zero or absent.

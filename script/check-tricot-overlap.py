@@ -80,6 +80,7 @@ sites = con.sql(f"select trial_id, site_id, crop, country_iso3 iso3, latitude la
 svars = con.sql(f"select * from '{a.sites}'").df()
 hh = pd.read_parquet("data/rhomis_households.parquet")
 cr = pd.read_parquet("data/rhomis_crops.parquet")
+links = pd.read_parquet("data/tricot-linked/links.parquet")
 xw = pd.read_csv("script/tricot-crops.csv")
 n_mapped = pd.read_csv("script/rhomis-crops.csv").crop.dropna().nunique()
 hh["iso3"], cr["iso3"] = hh.iso.map(ISO3), cr.iso.map(ISO3)
@@ -169,6 +170,13 @@ bro = broader.groupby("rhomis_crop").tricot_crop.agg(", ".join).reset_index()
 bro["households"] = bro.rhomis_crop.map(lambda c: n(cr.loc[cr.crop == c, "id_unique"].nunique()))
 bro = bro.rename(columns={"rhomis_crop": "RHoMIS name", "tricot_crop": "tricot names it may stand for", "households": "RHoMIS households"})
 
+lt = links.groupby(["survey", "crop", "iso3", "trial_id"]).agg(households=("id_unique", "nunique"), sites=("site_id", "nunique")).reset_index()
+lt["in release read"] = lt.trial_id.isin(set(sites.trial_id)).map({True: "yes", False: "no"})
+lt["trial_id"] = lt.trial_id.map(lambda s: f"`{s}`")
+for c in ("households", "sites"):
+    lt[c] = lt[c].map(n)
+linked_table = table(lt.rename(columns={"iso3": "country", "trial_id": "trial"}), ["households", "sites"])
+
 md = f"""# Where RHoMIS and tricot meet
 
 *Written by [`script/check-tricot-overlap.py`](../script/check-tricot-overlap.py) from the tables in `data/` and the public tricot-data release read on {a.read_on}. Do not edit by hand. The full table is [`tricot-overlap.csv`](tricot-overlap.csv).*
@@ -193,7 +201,15 @@ maniva connects its data layers through what was tested, where and when.
 | where | `latitude`, `longitude` per site | `cell_lat`, `cell_lon`, cells of 0.1 degree | Works today, by distance. `match.py` takes the trial sites as points |
 | what | `crop`, one key per crop | `crop` in `rhomis_crops`, partly in tricot names | Partly. See the crop names below |
 | when | planting and assessment dates | survey `year`, 2015 to 2023 | Loose. A survey describes the population in its year, not the trial season |
-| who | pseudonymous site and participant | `id_unique` per household | No shared key. The households are not the trial farmers |
+| who | pseudonymous site and participant | `id_unique` per household | Exists for {links.trial_id.nunique()} trials, through `data/tricot-linked/links.parquet`. Elsewhere the households are not the trial farmers |
+
+## Households that took part in trials
+
+For {links.trial_id.nunique()} trials the participants answered a household survey, so household and trial site join directly. {n(links.id_unique.nunique())} households link to {n(links.site_id.nunique())} sites. {n(links[links.table == "rhomis_households"].id_unique.nunique())} of them are households of the RHoMIS table, in the Nigeria cassava trials. The others are in `data/tricot-linked/households.parquet`. Read them with the [`tricot-linked-households`](../skills/tricot-linked-households/SKILL.md) skill.
+
+{linked_table}
+
+This is the strongest link between the two datasets. The sections below cover every other trial, where the link is by place.
 
 ## Crop names
 
@@ -236,8 +252,9 @@ tricot-data keeps socioeconomic variables of the participants beside the trial d
 1. Apply the renames of `script/tricot-crops.csv` in `script/build-rhomis.py`, so `rhomis_crops.crop` uses the tricot name wherever the crop is the same.
 2. Keep `wheat`, `millet`, `eggplant`, `pepper` and `fodder` as they are and document them as broader names, since the survey does not separate the species.
 3. Check the Nicaragua crop rows with the RHoMIS team. {n(cr[(cr.iso3 == "NIC") & (cr.crop == "field_pea")].id_unique.nunique())} of {n((hh.iso3 == "NIC").sum())} households there report `field_pea` and none reports common bean, the main crop of the tricot trials in the same area.
-4. Add a mapping table for household type and education labels, in both directions.
-5. Add a use case to [tricot-analysis-workflows](https://github.com/AgrDataSci/tricot-analysis-workflows) that compares trial participants with the population around them, starting with the strongest pairs above.
+4. Build crop, livestock and income tables for the surveys of trial participants, and confirm whether the Guatemala project `s4n` of the RHoMIS table holds households of the Trifinio baseline.
+5. Add a mapping table for household type and education labels, in both directions.
+6. Add a use case to [tricot-analysis-workflows](https://github.com/AgrDataSci/tricot-analysis-workflows) that compares trial participants with the population around them, starting with the trials whose participants were surveyed.
 
 ## How this was computed
 

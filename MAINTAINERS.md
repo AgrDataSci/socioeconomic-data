@@ -11,6 +11,12 @@ uv run script/build-rhomis.py   # downloads 1 GB once (MD5-checked), writes data
 uv run script/check-rhomis.py   # GPS outliers (should be none) and the Moran's I behind the 25 km rule
 ```
 
+The surveys of trial participants are built from two private repositories of the team, so only the team can run this step. The sources hold names and exact GPS points. Never copy them here.
+
+```sh
+uv run script/build-tricot-linked.py --socioeco-tricot ../socioeco-tricot --tricot-data-raw ../tricot-data-raw
+```
+
 Then rewrite the pages that are generated from the tables.
 
 ```sh

@@ -11,7 +11,9 @@ abstract: >-
   Parquet tables, with AI agent skills that describe the farm population
   around sets of points such as trial sites and villages. The first source is
   RHoMIS, the Rural Household Multiple Indicator Survey, published under
-  CC0 1.0 by its authors. Each dataset keeps the license and the credit of
+  CC0 1.0 by its authors. A second set holds the household surveys of tricot
+  trial participants in Central America and Rwanda, linked to their trial
+  sites in tricot-data. Each dataset keeps the license and the credit of
   its producers, and the scripts that build the tables record every change.
   Built for breeders and product teams deciding who a variety is for, for use
   with tricot trials or on its own. The repository is the socioeconomic data

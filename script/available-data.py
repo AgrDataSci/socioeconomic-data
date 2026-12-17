@@ -40,6 +40,29 @@ def table(df, right=()):
 
 hh = pd.read_parquet("data/rhomis_households.parquet")
 cr = pd.read_parquet("data/rhomis_crops.parquet")
+th = pd.read_parquet("data/tricot-linked/households.parquet")
+tl = pd.read_parquet("data/tricot-linked/links.parquet")
+SURVEY = {
+    "trifinio_baseline_2015": "Trifinio baseline (Guatemala, Honduras, El Salvador)",
+    "trifinio_endline_2018": "Trifinio endline (same households)",
+    "rwanda_cassava_2021a": "Rwanda cassava trial, season 2021A",
+    "rwanda_potato_2021a": "Rwanda potato trial, season 2021A",
+    "rwanda_potato_2021b": "Rwanda potato trial, season 2021B",
+    "rhomis_v2_ng_iit_2020": "Nigeria cassava trials (households already in the RHoMIS table)",
+}
+linked = tl.groupby("survey").agg(households=("id_unique", "nunique"), sites=("site_id", "nunique"), trials=("trial_id", lambda s: ", ".join(sorted(set(s)))), crop=("crop", "first")).reset_index()
+tsum = th.groupby("survey").agg(households=("id_unique", "size"), year=("year", "first"), coords=("cell_lat", "count")).reindex(list(SURVEY)[:5]).reset_index()
+tsum["linked"] = tsum.survey.map(linked.set_index("survey").households).fillna(0).astype(int)
+tsum = pd.DataFrame({
+    "survey": tsum.survey.map(lambda s: f"`{s}`"), "what": tsum.survey.map(SURVEY), "year": tsum.year, "households": tsum.households.map(n),
+    "with coordinates": tsum.coords.map(n), "linked to a trial site": tsum.linked.map(n),
+})
+ltab = pd.DataFrame({
+    "survey": linked.survey.map(lambda s: f"`{s}`"), "crop": linked.crop, "tricot-data trials": linked.trials.map(lambda s: ", ".join(f"`{x}`" for x in s.split(", "))),
+    "households linked": linked.households.map(n), "trial sites": linked.sites.map(n),
+})
+tcols = [c for c in th.columns if c not in ("survey", "round", "id_unique", "household_id", "iso", "year", "gps_source")]
+tcover = pd.DataFrame({"column": [f"`{c}`" for c in tcols], **{s.split("_", 1)[0] + " " + s.split("_", 1)[1].replace("_", " "): [n(th.loc[th.survey == s, c].notna().sum()) for c in tcols] for s in list(SURVEY)[:5]}})
 assert set(hh.iso) <= set(COUNTRY), "add the new country to COUNTRY"
 size = {f.name: f.stat().st_size / 1e6 for f in Path("data").glob("*.parquet")}
 
@@ -72,18 +95,23 @@ This page says what socioeconomic-data holds, so you can judge whether it fits y
 
 ## In short
 
-- **One source so far**, the Rural Household Multiple Indicator Survey (RHoMIS), version 2.0, [doi:10.7910/DVN/WS38SA](https://doi.org/10.7910/DVN/WS38SA), CC0 1.0.
+- **Two kinds of data.** The global RHoMIS survey describes the farm population around a place. The tricot-linked surveys were answered by the participants of tricot trials and link to their trial sites.
+- **Global survey.** The Rural Household Multiple Indicator Survey (RHoMIS), version 2.0, [doi:10.7910/DVN/WS38SA](https://doi.org/10.7910/DVN/WS38SA), CC0 1.0.
 - **{n(len(hh))} farm households** in **{hh.iso.nunique()} countries**, from **{hh.id_proj.nunique()} projects**, surveyed from {hh.year.min()} to {hh.year.max()}.
 - {n(hh.cell_lat.notna().sum())} households have coordinates, rounded by the source to cells of 0.1 degree, about 11 km.
 - {n(cr.id_unique.nunique())} households have crop rows, {n(len(cr))} rows on {cr.crop.nunique()} crop names.
 - The data are uneven. Projects were not sampled to represent a country, and not every project asked every question. Food security covers {hh.food_insecurity.notna().mean():.0%} of households and poverty likelihood {hh.poverty_likelihood.notna().mean():.0%}. An empty value means the project did not ask.
-- The households are the farm population around a place. They are never the farmers of a trial.
+- The RHoMIS households are the farm population around a place, not the farmers of a trial, with one exception listed below.
+- **tricot-linked surveys.** {n(len(th))} survey records from {n(th.household_id.nunique())} households in Guatemala, Honduras, El Salvador and Rwanda, CC0 1.0. {n(tl.id_unique.nunique())} households link to {n(tl.site_id.nunique())} trial sites of {tl.trial_id.nunique()} tricot-data trials, including {n(tl[tl.table == "rhomis_households"].id_unique.nunique())} Nigerian households of the RHoMIS table.
 
 ## Datasets
 
 | Dataset | Source and version | Authors | License | Tables here | Skill |
 |---|---|---|---|---|---|
 | RHoMIS households | [Harvard Dataverse](https://doi.org/10.7910/DVN/WS38SA), version 2.0, released 2026-06-23 | Gorman, L. et al. | CC0 1.0 | `rhomis_households.parquet`, `rhomis_crops.parquet` | [`rhomis-households`](skills/rhomis-households/SKILL.md) |
+| Trifinio baseline, 2015 | [Harvard Dataverse](https://doi.org/10.7910/DVN/PA2BCY) | van Etten, J., de Sousa, K., Hammond, J., Suchini, J. G., Mercado, L., van Wijk, M. | CC0 1.0 | `tricot-linked/households.parquet`, `tricot-linked/links.parquet` | [`tricot-linked-households`](skills/tricot-linked-households/SKILL.md) |
+| Trifinio endline, 2018 | First released here | van Etten, J., de Sousa, K., Hammond, J., Suchini, J. G., Mercado, L., van Wijk, M. | CC0 1.0 | same | same |
+| Rwanda cassava and potato trial surveys, 2020 to 2021 | First released here | Manners, R., Mendes, T., Rukundo, P., Nyirahabimana, H. | CC0 1.0 | same | same |
 
 ## Files
 
@@ -92,7 +120,10 @@ This page says what socioeconomic-data holds, so you can judge whether it fits y
 | [`data/rhomis_households.parquet`](data/rhomis_households.parquet) | household | {n(len(hh))} | {hh.shape[1]} | {size["rhomis_households.parquet"]:.1f} MB |
 | [`data/rhomis_crops.parquet`](data/rhomis_crops.parquet) | household and crop | {n(len(cr))} | {cr.shape[1]} | {size["rhomis_crops.parquet"]:.1f} MB |
 
-Both are keyed by `id_unique`. Every decision that changes a value is in [docs/SOURCES.md](docs/SOURCES.md).
+| [`data/tricot-linked/households.parquet`](data/tricot-linked/households.parquet) | household and survey round | {n(len(th))} | {th.shape[1]} | {Path("data/tricot-linked/households.parquet").stat().st_size / 1e6:.2f} MB |
+| [`data/tricot-linked/links.parquet`](data/tricot-linked/links.parquet) | household and trial site | {n(len(tl))} | {tl.shape[1]} | {Path("data/tricot-linked/links.parquet").stat().st_size / 1e6:.2f} MB |
+
+All are keyed by `id_unique`. Every decision that changes a value is in [docs/SOURCES.md](docs/SOURCES.md).
 
 ## By country
 
@@ -109,6 +140,22 @@ The 40 crop names with the most households, of {cr.crop.nunique()}. A household 
 {table(cover, ["households with a value", "share", "countries"])}
 
 Each crop row holds the harvest, the amounts sold and eaten, income and price, what the crop is used for, who controls its revenue and consumption, and whether it got improved seed, fertiliser, irrigation, pesticides or storage.
+
+## tricot-linked surveys
+
+These households took part in tricot trials, or were the comparison group of one. Read them with the [`tricot-linked-households`](skills/tricot-linked-households/SKILL.md) skill.
+
+{table(tsum, ["year", "households", "with coordinates", "linked to a trial site"])}
+
+The Trifinio surveys are a panel. `household_id` is the same in both rounds, and `study_arm` says whether the household received tricot packages, joined a group variety selection, or was a control.
+
+`links.parquet` joins a household to its site in [tricot-data](https://github.com/AgrDataSci/tricot-data) through `trial_id` and `site_id`.
+
+{table(ltab, ["households linked", "trial sites"])}
+
+Households with a value, per column and survey. An empty cell in the data means the survey did not ask or the source did not compute it.
+
+{table(tcover, list(tcover.columns[1:]))}
 
 ## Links to other maniva layers
 
