@@ -7,7 +7,7 @@ description: Who lives around a set of points, from the RHoMIS household survey 
 
 The Rural Household Multi-Indicator Survey asks farm households the same core questions across projects: who they are, what land and livestock they have, what they grow, eat and sell, who controls it, and how they are doing on food security and poverty. Gorman et al. published 53,144 households from 33 countries on Harvard Dataverse under CC0. This skill reads a 1.4 MB cleaned pick of it, one row per household, from the socioeconomic-data repository on GitHub. The crop rows are a second table.
 
-RHoMIS households are not your trial farmers. They describe the population around a place, so they say who a variety or technology is for and how big that group is.
+RHoMIS households are not your trial farmers. They describe the population around a place, so they say who a variety or technology is for and how big that group is. For tricot trials, `docs/TRICOT-OVERLAP.md` in the repo lists the crops and countries where households and trial sites meet.
 
 ## Run
 
@@ -75,3 +75,5 @@ The file is sorted by country then latitude, so a bounding box reads only its ro
 ## Cite
 
 Gorman, L. et al. The Rural Household Multiple Indicator Survey (RHoMIS) data of 53,144 farm households in 33 countries, version 2.0 (2026). Harvard Dataverse. https://doi.org/10.7910/DVN/WS38SA. CC0 1.0.
+
+The credit for these data belongs to the RHoMIS authors, the projects that ran the survey and the households who answered it. This skill only redistributes them. When you reach the data through maniva, cite maniva (https://doi.org/10.5281/zenodo.24011051) as the access route, after the source.

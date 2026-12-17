@@ -98,3 +98,84 @@ indicators are the only ones summarised per place. The rest are population distr
 
 The household table is sorted by country then latitude, so a bounding-box read over HTTP
 fetches only the row groups it needs.
+
+## Surveys of tricot trial participants (`data/tricot-linked/`)
+
+Built by `script/build-tricot-linked.py` from two private working repositories of the team,
+socioeco-tricot and tricot-data-raw. These households took part in tricot trials or were their
+controls, so they sit apart from the RHoMIS tables. All are released under CC0 1.0 by decision
+of the data manager, 17 Dec 2026.
+
+| Survey | Source | Produced by |
+|---|---|---|
+| Trifinio baseline, 2015 | Characterisation of rural households: a baseline survey for crowdsourcing crop improvement and climate adaptation in Central America, https://doi.org/10.7910/DVN/PA2BCY | van Etten, J., de Sousa, K., Hammond, J., Suchini, J. G., Mercado, L., van Wijk, M. |
+| Trifinio endline, 2018 | RHoMIS core v1.3 with a bean module, the cleaned file matched to the baseline. Not published before | the same authors |
+| Rwanda cassava 2021A, potato 2021A and 2021B | RHoMIS minimal v1.6, sent by Rhys Manners (IITA) with the trial reports | Manners, R., Mendes, T., Rukundo, P., Nyirahabimana, H. |
+| Nigeria cassava, 2020 | Already in `rhomis_households` as project `iit` | as RHoMIS |
+
+Martina Occelli and co-authors analysed the Trifinio surveys (Agricultural Economics). Their
+cleaned endline file and their household hunger scale are used here.
+
+### What the build does
+
+- **Left out.** Names, phone numbers, interviewer and device ids, consent photos, free text and
+  the ethnic group recorded in the baseline.
+- **Coordinates.** Rounded to 0.1 degree. Trifinio coordinates are the 149 community points of
+  the baseline, used for both rounds. Rwanda coordinates are the GPS point of the interview.
+- **Trifinio panel.** `household_id` is the baseline household id in both rounds. The endline
+  keeps the 1,880 households that were interviewed again, of 2,098 matched. Country and study
+  arm come from the baseline.
+- **Study arm.** CSI or CCI is `tricot`, PVS is `group`, Control is `control`.
+- **Education.** The baseline records the education of the person interviewed, so
+  `head_education` is filled only when that person is a household head. Labels follow
+  `rhomis_households` where they match.
+- **Household size.** In the endline it is the sum of the eight age and sex groups. 36 sums of
+  zero or above 30 are set empty, since some groups hold values such as 83.
+- **Land.** The baseline gives land owned in hectares and no total cultivated area. The endline
+  areas are converted with 0.0402564096 ha per tarea and 0.7 ha per manzana, the factors the
+  published baseline implies, and 0.40468564 ha per acre. Other units are set empty. Rwanda land
+  is left empty: the unit is recorded as hectare with medians of 1 to 4 and maxima of 30 to 150,
+  which is implausible for these farms and needs the producers' check.
+- **Food security and poverty.** `hfias_score` and `ppi_score` are the baseline scores, not
+  classes or likelihoods. `hhs_score` is the household hunger scale of both Trifinio rounds as
+  coded by Occelli et al. (0 to 9). `food_shortage_months` counts the months named. No indicator
+  is computed for Rwanda or the endline beyond these.
+- **Crops, livestock and income** are not built yet.
+
+### Links to trial sites
+
+`links.parquet` holds a link only when the site exists in the trial file of tricot-data-raw.
+
+| Survey | Basis | Households linked | Check |
+|---|---|---|---|
+| Trifinio | The survey records the farmer id of the trial export, which gives the package number | 512 of 2,331 at baseline | Community name agrees for 409, country for 508 |
+| Rwanda cassava 2021A | Farmer name matched to the package list (decision 35 of tricot-data-raw) | 149 of 150 | Sex agrees with the trial for 148 |
+| Rwanda potato 2021A | Package number recorded with the farmer in the survey | 147 of 147 | 144 of 145 within 0.1 degree of the trial site |
+| Rwanda potato 2021B | Farmer name matched to the trial report | 145 of 148 | District agrees for 143 |
+| Nigeria cassava | Household id recorded in the trial data | 268, of which 165 also in the 2021 trial | Household size agrees for all |
+
+The project `s4n` of 2015 in `rhomis_households` (164 households in Guatemala) covers the same
+area and year as the Trifinio baseline and may hold the same households. This is not confirmed,
+so do not add the two together.
+
+### Links by place (`trial_sites.parquet`, `trial_site_cells.parquet`)
+
+Built by `script/build-geo-links.py` from the sites table of tricot-data and the RHoMIS tables.
+The rule is the one of the `rhomis-households` skill and rests on the Moran's I evidence above.
+
+- Distance is on the great circle from the site to the centre of each RHoMIS cell of 0.1 degree.
+  tricot coordinates are shifted or rounded to protect participants, so distances are approximate.
+- A site takes the households within 25 km. With fewer than 30 it takes those within 50 km, and
+  `radius_km` says which.
+- `link` is `id` when the site has a household in `links.parquet`, `place` when it has at least one
+  RHoMIS household inside its radius, and `none` otherwise. A site linked by id keeps its counts
+  by place as well.
+- The six medians are the indicators that are spatially structured. They are filled only with 30
+  or more households. Income and land are not summarised per site, since they are not structured
+  in space.
+- `households_trial_crop` counts households that report the trial crop, with the crop names of
+  `script/tricot-crops.csv`.
+- The table holds the site id and the site rounded to 0.1 degree. It holds no other site
+  variable, which stay in tricot-data.
+- Built on 17 Dec 2026 from the 714 trials prepared for the next tricot-data release. Rebuild it
+  after each tricot-data release.
