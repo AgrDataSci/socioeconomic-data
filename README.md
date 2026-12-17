@@ -49,7 +49,7 @@ One caution holds for the RHoMIS survey. Its households are the farm population 
 <!-- summary:start -->
 ## At a glance
 
-![Map of the tropics in the Equal Earth projection. Blue circles show where the 53,144 RHoMIS households were surveyed, in 33 countries of Africa, Asia and Latin America, with larger circles for more households. Open vermillion diamonds mark on-farm trials whose participants answered a household survey, in Central America, Nigeria and Rwanda. Small yellow squares mark on-farm trial sites with surveyed households within 50 km.](docs/coverage-map.png)
+![World map in the Equal Earth projection. Blue circles show where the 53,144 RHoMIS households were surveyed, in 33 countries of Africa, Asia and Latin America, with larger circles for more households. Vermillion diamonds mark on-farm trials whose participants answered a household survey, in Central America, Nigeria and Rwanda. Small yellow squares mark on-farm trial sites with surveyed households within 50 km.](docs/coverage-map.png)
 
 **Where.** 53,144 households in 33 countries, surveyed from 2015 to 2023 by 80 projects. The blue circles are the RHoMIS survey.
 
@@ -60,7 +60,7 @@ One caution holds for the RHoMIS survey. Its households are the farm population 
 | Linked by household | The participant's own household answered a survey | 7 | 1,378 | 3 | 5 | 1,192 |
 | Linked by place | RHoMIS households surveyed within 50 km of the trial site | 422 | 60,992 | 49 | 20 | 52,173 |
 
-The open diamonds are the first group and the small yellow squares the second. 58,215 trial sites have no surveyed household within 50 km, or no coordinates. [`docs/TRICOT-OVERLAP.md`](docs/TRICOT-OVERLAP.md) lists the links by crop and country.
+The vermillion diamonds are the first group and the yellow squares the second. 58,215 trial sites have no surveyed household within 50 km, or no coordinates. [`docs/TRICOT-OVERLAP.md`](docs/TRICOT-OVERLAP.md) lists the links by crop and country.
 
 **What they grow.** The 12 crops most households report, of 191 crop names. A household lists up to eight crops.
 

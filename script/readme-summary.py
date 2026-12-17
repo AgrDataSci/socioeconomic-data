@@ -8,7 +8,7 @@ in data/, so the map and the numbers always match the data.
     uv run script/readme-summary.py
 
 The map is in the Equal Earth projection (EPSG:8857), computed here from its published formula.
-Country outlines are Natural Earth 1:110m (public domain), kept in raw/ after the first run."""
+Country outlines are Natural Earth 1:50m (public domain), kept in raw/ after the first run."""
 
 import json
 import urllib.request
@@ -20,10 +20,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.collections import PolyCollection
 from matplotlib.lines import Line2D
 
-BORDERS = Path("raw/ne_110m_countries.geojson")
-BORDERS_URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson"
+BORDERS = Path("raw/ne_50m_countries.geojson")
+BORDERS_URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson"
 BLUE, VERMILLION, YELLOW, GREY = "#0072b2", "#d55e00", "#f0e442", "#6B6B6B"  # Okabe-Ito, safe for colour-blind readers; each group also has its own shape
 REGION = {
     "West Africa": ["BF", "CI", "GH", "GM", "ML", "NE", "NG", "SL", "SN"],
@@ -68,22 +69,32 @@ th = pd.read_parquet("data/tricot-linked/households.parquet")
 ts = pd.read_parquet("data/tricot-linked/trial_sites.parquet")
 assert set(hh.iso) == {i for v in REGION.values() for i in v}, "put every country in one REGION"
 
-# ---- map ------------------------------------------------------------------------------------
+# ---- map, in the style of the trial map of tricot-data -----------------------------------------
 if not BORDERS.exists():
     BORDERS.parent.mkdir(exist_ok=True)
     urllib.request.urlretrieve(BORDERS_URL, BORDERS)
 world = json.loads(BORDERS.read_text())
-surveyed = {ISO3[i] for i in hh.iso.unique()}
-plt.rcParams.update({"font.size": 9, "font.family": "DejaVu Sans", "savefig.dpi": 300})
-fig, ax = plt.subplots(figsize=(7.2, 2.75))
+plt.rcParams.update({"font.family": "DejaVu Sans", "savefig.dpi": 200})
+fig = plt.figure(figsize=(36 / 2.54, 20 / 2.54))
+ax = fig.add_axes([0.01, 0.14, 0.98, 0.85])
+lat = np.linspace(-90, 90, 361)
+xr, yr = eqearth(np.full(361, 180.0), lat)
+xl, yl = eqearth(np.full(361, -180.0), lat[::-1])
+ring = np.column_stack([np.r_[xr, xl], np.r_[yr, yl]])
+ax.add_patch(plt.Polygon(ring, closed=True, facecolor="white", edgecolor="#4d4d4d", linewidth=0.6, zorder=0))
+for lon0 in range(-150, 181, 30):
+    x, y = eqearth(np.full(181, lon0), np.linspace(-90, 90, 181))
+    ax.plot(x, y, color="#d9d9d9", linewidth=0.3, zorder=1)
+for lat0 in range(-60, 61, 30):
+    x, y = eqearth(np.linspace(-180, 180, 361), np.full(361, lat0))
+    ax.plot(x, y, color="#d9d9d9", linewidth=0.3, zorder=1)
+polys = []
 for f in world["features"]:
-    code = f["properties"].get("ADM0_A3")
     g = f["geometry"]
-    polys = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
-    for poly in polys:
-        ring = np.array(poly[0])
-        x, y = eqearth(ring[:, 0], ring[:, 1])
-        ax.fill(x, y, facecolor="#dcdcdc" if code in surveyed else "#f2f2f2", edgecolor="white", linewidth=0.4, zorder=1)
+    for poly in g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]:
+        r = np.array(poly[0])
+        polys.append(np.column_stack(eqearth(r[:, 0], r[:, 1])))
+ax.add_collection(PolyCollection(polys, facecolor="#f7f7f7", edgecolor="#4d4d4d", linewidth=0.3, zorder=2))
 
 
 def cells(d, step=0.5):
@@ -93,36 +104,31 @@ def cells(d, step=0.5):
 
 
 def area(count):
-    return 2 + 2.4 * np.sqrt(count)  # marker area in points squared
+    return 6 + 3.2 * np.sqrt(count)  # marker area in points squared
 
 
 c = cells(hh)
 x, y = eqearth(c.lo, c.la)
-ax.scatter(x, y, s=area(c.n), color=BLUE, alpha=0.55, linewidth=0, zorder=3)
+ax.scatter(x, y, s=area(c.n), color=BLUE, alpha=0.6, edgecolor="black", linewidth=0.25, zorder=3)
 sites = ts.rename(columns={"site_cell_lat": "cell_lat", "site_cell_lon": "cell_lon"})
 t = cells(sites[sites.link == "place"])
 x, y = eqearth(t.lo, t.la)
-ax.scatter(x, y, s=9, marker="s", facecolor=YELLOW, edgecolor="black", linewidth=0.35, zorder=4)
+ax.scatter(x, y, s=11, marker="s", facecolor=YELLOW, edgecolor="black", linewidth=0.3, zorder=4)
 t = cells(sites[sites.link == "id"])
 x, y = eqearth(t.lo, t.la)
-ax.scatter(x, y, s=46, marker="D", facecolor="none", edgecolor="white", linewidth=2.4, zorder=5)
-ax.scatter(x, y, s=46, marker="D", facecolor="none", edgecolor=VERMILLION, linewidth=1.3, zorder=6)
-x0, _ = eqearth(-104, 0)
-x1, _ = eqearth(130, 0)
-_, y0 = eqearth(0, -37)
-_, y1 = eqearth(0, 39)
-ax.set_xlim(x0, x1)
-ax.set_ylim(y0, y1)
+ax.scatter(x, y, s=34, marker="D", facecolor=VERMILLION, edgecolor="black", linewidth=0.4, zorder=5)
+pad = 0.02
+ax.set_xlim(ring[:, 0].min() - pad, ring[:, 0].max() + pad)
+ax.set_ylim(ring[:, 1].min() - pad, ring[:, 1].max() + pad)
 ax.set_aspect("equal")
 ax.axis("off")
-ax.set_title("Household surveys and the on-farm trials they link to", loc="left", fontsize=9, pad=6)
-handles = [Line2D([], [], marker="o", linestyle="", color=BLUE, alpha=0.55, markeredgewidth=0, markersize=np.sqrt(area(k)), label=f"{n(k)} RHoMIS households") for k in (10, 100, 1000)]
-handles.append(Line2D([], [], marker="D", linestyle="", markerfacecolor="none", markeredgecolor=VERMILLION, markeredgewidth=1.3, markersize=5.5, label="on-farm trial, linked by household"))
-handles.append(Line2D([], [], marker="s", linestyle="", markerfacecolor=YELLOW, markeredgecolor="black", markeredgewidth=0.4, markersize=3.6, label="on-farm trial, linked by place"))
-ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.635, 0.0), frameon=False, fontsize=8, labelspacing=0.8, borderpad=0.2, handletextpad=0.9)
-fig.text(0.008, 0.012, "Each mark is a cell of 0.5 degree. Equal Earth projection.", ha="left", va="bottom", fontsize=7, color=GREY)
-fig.subplots_adjust(left=0.005, right=0.995, top=0.93, bottom=0.03)
-fig.savefig("docs/coverage-map.png")
+handles = [Line2D([], [], marker="o", linestyle="", markerfacecolor=BLUE, alpha=0.6, markeredgecolor="black", markeredgewidth=0.4, markersize=1.6 * np.sqrt(area(k)), label=f"{n(k)} RHoMIS households") for k in (10, 100, 1000)]
+handles.append(Line2D([], [], marker="D", linestyle="", markerfacecolor=VERMILLION, markeredgecolor="black", markeredgewidth=0.6, markersize=9, label=f"On-farm trial, linked by household ({n((ts.link == 'id').sum())} sites)"))
+handles.append(Line2D([], [], marker="s", linestyle="", markerfacecolor=YELLOW, markeredgecolor="black", markeredgewidth=0.6, markersize=8, label=f"On-farm trial, linked by place ({n((ts.link == 'place').sum())} sites)"))
+handles.insert(3, Line2D([], [], linestyle="", label=" "))  # keeps the household sizes and the two trial groups in separate columns
+fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.05), ncol=3, frameon=False, fontsize=12, handletextpad=0.5, columnspacing=1.8)
+fig.text(0.5, 0.02, f"{n(len(hh))} households in {hh.iso.nunique()} countries, and {n((ts.link != 'none').sum())} trial sites linked to them. Each mark is a cell of 0.5 degree. Equal Earth projection.", ha="center", fontsize=11, color="#4d4d4d")
+fig.savefig("docs/coverage-map.png", facecolor="white")
 plt.close(fig)
 
 # ---- tables ---------------------------------------------------------------------------------
@@ -164,7 +170,7 @@ nolink = ts[ts.link == "none"]
 block = f"""<!-- summary:start -->
 ## At a glance
 
-![Map of the tropics in the Equal Earth projection. Blue circles show where the {n(len(hh))} RHoMIS households were surveyed, in {hh.iso.nunique()} countries of Africa, Asia and Latin America, with larger circles for more households. Open vermillion diamonds mark on-farm trials whose participants answered a household survey, in Central America, Nigeria and Rwanda. Small yellow squares mark on-farm trial sites with surveyed households within 50 km.](docs/coverage-map.png)
+![World map in the Equal Earth projection. Blue circles show where the {n(len(hh))} RHoMIS households were surveyed, in {hh.iso.nunique()} countries of Africa, Asia and Latin America, with larger circles for more households. Vermillion diamonds mark on-farm trials whose participants answered a household survey, in Central America, Nigeria and Rwanda. Small yellow squares mark on-farm trial sites with surveyed households within 50 km.](docs/coverage-map.png)
 
 **Where.** {n(len(hh))} households in {hh.iso.nunique()} countries, surveyed from {hh.year.min()} to {hh.year.max()} by {hh.id_proj.nunique()} projects. The blue circles are the RHoMIS survey.
 
@@ -172,7 +178,7 @@ block = f"""<!-- summary:start -->
 
 {table(grp, list(grp.columns[2:]))}
 
-The open diamonds are the first group and the small yellow squares the second. {n(len(nolink))} trial sites have no surveyed household within 50 km, or no coordinates. [`docs/TRICOT-OVERLAP.md`](docs/TRICOT-OVERLAP.md) lists the links by crop and country.
+The vermillion diamonds are the first group and the yellow squares the second. {n(len(nolink))} trial sites have no surveyed household within 50 km, or no coordinates. [`docs/TRICOT-OVERLAP.md`](docs/TRICOT-OVERLAP.md) lists the links by crop and country.
 
 **What they grow.** The 12 crops most households report, of {cr.crop.nunique()} crop names. A household lists up to eight crops.
 
