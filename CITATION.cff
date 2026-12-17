@@ -1,15 +1,22 @@
 cff-version: 1.2.0
-message: "If you use these skills or tables, please cite them as below. The tables are CC0, so this is a request, not a condition. Cite the data sources named in each skill for any value you use."
+message: >-
+  The data here are redistributed. Cite the source of every value you use,
+  named in DATA-LICENSES.md and at the end of each skill, for RHoMIS
+  doi:10.7910/DVN/WS38SA. Cite socioeconomic-data as below only as the access
+  route.
 type: software
-title: "Socioeconomic data for on-farm trials and breeding. AI-ready skills and cleaned tables for household surveys around points"
+title: "socioeconomic-data. Openly licensed household survey data for AI agents and code"
 abstract: >-
-  AI agent skills that describe the farm population around sets of points
-  such as trial sites and villages, from household surveys, starting with
-  RHoMIS. Ships small analysis-ready tables built from the published survey,
-  the script that builds them, and the scripts that match them to points.
-  Built for breeders and the Climate Action team, for use with tricot trials
-  or on their own. Part of maniva, the AgrDataSci open commons of evidence,
-  protocols, data and analysis for agricultural research.
+  Redistributes published household survey data as small analysis-ready
+  Parquet tables, with AI agent skills that describe the farm population
+  around sets of points such as trial sites and villages. The first source is
+  RHoMIS, the Rural Household Multiple Indicator Survey, published under
+  CC0 1.0 by its authors. Each dataset keeps the license and the credit of
+  its producers, and the scripts that build the tables record every change.
+  Built for breeders and product teams deciding who a variety is for, for use
+  with tricot trials or on its own. The repository is the socioeconomic data
+  layer of maniva, an open commons for agricultural research
+  (doi:10.5281/zenodo.24011051).
 version: "0.1.0"
 date-released: 2026-11-17
 authors:
@@ -30,6 +37,23 @@ keywords:
   - farmer segmentation
   - on-farm testing
   - plant breeding
-  - AI-ready documentation
+  - open data
+  - AI-ready data
   - agent skills
   - maniva
+references:
+  - type: data
+    title: "The Rural Household Multiple Indicator Survey (RHoMIS) data of 53,144 farm households in 33 countries"
+    doi: 10.7910/DVN/WS38SA
+    version: "2.0"
+    license: CC0-1.0
+    authors:
+      - family-names: Gorman
+        given-names: L.
+      - name: "and co-authors, as listed in the source record"
+  - type: software
+    title: "maniva. An open commons for agricultural research"
+    doi: 10.5281/zenodo.24011051
+    authors:
+      - family-names: de Sousa
+        given-names: Kauê

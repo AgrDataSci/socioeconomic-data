@@ -11,9 +11,28 @@ uv run script/build-rhomis.py   # downloads 1 GB once (MD5-checked), writes data
 uv run script/check-rhomis.py   # GPS outliers (should be none) and the Moran's I behind the 25 km rule
 ```
 
+Then rewrite the pages that are generated from the tables.
+
+```sh
+uv run script/available-data.py         # writes AVAILABLE-DATA.md
+uv run script/check-tricot-overlap.py   # writes docs/TRICOT-OVERLAP.md and docs/tricot-overlap.csv from the latest tricot-data release
+```
+
 The first build keeps a parquet copy of the source in `raw/` (ignored by git), so later builds take seconds. Never edit `data/` by hand. Record any change that alters a value in `docs/SOURCES.md`.
 
 `data/` is CC0 1.0 (`data/LICENSE`). Only build it from CC0 or public-domain sources: a table derived from a CC BY source cannot be released as CC0.
+
+## Adding a source
+
+This repository redistributes data. Before a source enters, check that its license allows redistribution (CC0 or CC BY), and record who produced it.
+
+1. Add a section to `docs/SOURCES.md` with the title, authors, DOI, version, license and the date fetched.
+2. Add a row to `DATA-LICENSES.md` and to the Sources table of `README.md`, with the citation of the producers.
+3. Keep the license of the source. A CC BY source gets its own folder and license file, outside `data/`.
+4. Add its skill under `skills/`, ending with what to cite, and a row in `SKILL.md` and `llms.txt`.
+5. Run `script/available-data.py`, after adding the source to it.
+
+`script/tricot-crops.csv` pairs RHoMIS crop names with tricot crop names. It is a proposal used by `check-tricot-overlap.py` only. To apply a rename to the tables, move it to `script/rhomis-crops.csv` and rebuild.
 
 ## Release
 

@@ -1,17 +1,20 @@
-# Socioeconomic data for on-farm trials and breeding
+# Socioeconomic data for research
 
-> Who farms around a place, from household surveys such as RHoMIS, as AI agent skills with the scripts behind them and small cleaned tables. Socioeconomic layer of maniva, the AgrDataSci open commons of evidence, protocols, data and analysis for agricultural research.
+> Who farms around a place, from published household surveys, as small Parquet tables with AI agent skills that match them to points. First source RHoMIS v2.0 (53,144 farm households, 33 countries, CC0 1.0). The data are redistributed, and each dataset keeps its own authors and license. Socioeconomic data layer of maniva, the AgrDataSci open commons for agricultural research.
 
 Write maniva and tricot in lowercase, always, including at the start of a sentence. tricot stands for triadic comparison of technology options.
 
-Read SKILL.md first. It says which skill answers which need and the rules they share.
+Read AVAILABLE-DATA.md first, then SKILL.md. Households are the population around a place, never the farmers of a trial. Cite the source of every value.
 
 ## Core files
 
+- [AVAILABLE-DATA.md](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/AVAILABLE-DATA.md): the datasets and what they cover, by country, crop and indicator
 - [SKILL.md](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/SKILL.md): index of skills and shared rules
 - [AGENTS.md](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/AGENTS.md): short instructions for AI agents
-- [README.md](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/README.md): sources, tables, install and licence
+- [DATA-LICENSES.md](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/DATA-LICENSES.md): who produced each dataset, its license and what was changed
+- [README.md](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/README.md): how to use it, sources, install and credits
 - [docs/SOURCES.md](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/docs/SOURCES.md): every decision that changes a value
+- [docs/TRICOT-OVERLAP.md](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/docs/TRICOT-OVERLAP.md): the crops and places the households share with the tricot trials, and the crop names that differ
 
 ## Skills
 
@@ -21,9 +24,12 @@ Read SKILL.md first. It says which skill answers which need and the rules they s
 
 - [rhomis_households.parquet](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/rhomis_households.parquet): one row per household
 - [rhomis_crops.parquet](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/rhomis_crops.parquet): one row per household and crop
+- [tricot-crops.csv](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/script/tricot-crops.csv): RHoMIS crop names paired with tricot crop names
 
 ## Related layers
 
-- [maniva](https://raw.githubusercontent.com/AgrDataSci/maniva/main/SKILL.md): entry point to all layers
-- [environment-data](https://raw.githubusercontent.com/AgrDataSci/environment-data/main/SKILL.md): weather, elevation and soil for the same points
+- [maniva](https://raw.githubusercontent.com/AgrDataSci/maniva/main/SKILL.md): the entry point to every layer
+- [glossary](https://raw.githubusercontent.com/AgrDataSci/maniva/main/GLOSSARY.md): plain explanations of the terms used across maniva
 - [tricot-data](https://raw.githubusercontent.com/AgrDataSci/tricot-data/main/SKILL.md): trial sites to describe the population around
+- [environment-data](https://raw.githubusercontent.com/AgrDataSci/environment-data/main/SKILL.md): weather, elevation and soil for the same points
+- [tricot-analysis-workflows](https://raw.githubusercontent.com/AgrDataSci/tricot-analysis-workflows/main/SKILL.md): the methods that analyse trial data
