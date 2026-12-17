@@ -21,6 +21,7 @@ Then rewrite the pages that are generated from the tables.
 
 ```sh
 uv run script/available-data.py         # writes AVAILABLE-DATA.md
+uv run script/readme-summary.py         # draws docs/coverage-map.png and rewrites "At a glance" in README.md
 uv run script/check-tricot-overlap.py   # writes docs/TRICOT-OVERLAP.md and docs/tricot-overlap.csv from the latest tricot-data release
 ```
 

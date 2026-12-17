@@ -46,6 +46,48 @@ One caution holds for the RHoMIS survey. Its households are the farm population 
 | An assistant installed on your computer for programming, such as Claude Code or Codex | The same, and it can run the helper script directly ([Install](#install)) |
 | No AI assistant | Run the helper script, or read the Parquet files in Python or R ([Install](#install)) |
 
+<!-- summary:start -->
+## At a glance
+
+![Map of the tropics in the Equal Earth projection. Teal circles show where the 53,144 RHoMIS households were surveyed, in 33 countries of Africa, Asia and Latin America, with larger circles for more households. Orange diamonds mark the surveys of tricot trial participants in Central America and Rwanda.](docs/coverage-map.png)
+
+**Where.** 53,144 households in 33 countries, surveyed from 2015 to 2023 by 80 projects. The teal circles are the RHoMIS survey. The orange diamonds are the 2,776 households that took part in tricot trials or were their controls.
+
+**What they grow.** The 12 crops most households report, of 191 crop names. A household lists up to eight crops.
+
+| crop | households growing it | countries | their main crop | sell some of it | use improved seed |
+|---|---:|---:|---:|---:|---:|
+| maize | 22,740 | 31 | 13,696 | 39% | 23% |
+| millet | 11,568 | 16 | 7,499 | 16% | 2% |
+| commonbean | 9,513 | 23 | 2,901 | 32% | 7% |
+| rice | 7,226 | 21 | 3,843 | 48% | 13% |
+| cassava | 6,451 | 22 | 3,257 | 48% | 2% |
+| sorghum | 6,377 | 19 | 1,692 | 28% | 5% |
+| groundnut | 6,284 | 21 | 1,478 | 68% | 2% |
+| wheat | 5,012 | 8 | 2,715 | 46% | 49% |
+| cowpea | 3,114 | 15 | 698 | 49% | 8% |
+| barley | 2,842 | 5 | 1,564 | 21% | 16% |
+| banana | 2,037 | 16 | 936 | 69% | 2% |
+| sweet potato | 1,884 | 12 | 235 | 31% | 0% |
+
+**How they live.** The typical household of each region, as the median across its surveyed households. Food insecure is the share of households in moderate or severe food insecurity (HFIAS), and poverty likelihood is the chance of living below the poverty line (PPI). Both come only from the projects that asked.
+
+| region | countries | households | household size | land cultivated (ha) | livestock (TLU) | harvest sold | value controlled by women | food insecure | poverty likelihood |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| West Africa | 9 | 19,786 | 9 | 3.0 | 0.8 | 5% | 15% | 77% | 30% |
+| East Africa | 7 | 20,295 | 5 | 1.2 | 1.5 | 11% | 50% | 51% | 24% |
+| Central and Southern Africa | 4 | 3,329 | 6 | 1.0 | 0.3 | 10% | 50% | 77% | 83% |
+| South Asia | 2 | 2,782 | 6 | 0.8 | 1.4 | 11% | 36% | 26% | 21% |
+| Southeast Asia | 3 | 5,341 | 4 | 1.3 | 0.1 | 100% | 50% | 37% | 11% |
+| Latin America | 6 | 1,262 | 4 | 2.0 | 0.6 | 32% | 50% | 23% | 2% |
+| North Africa and Middle East | 2 | 349 | 6 | 1.0 | 0.0 | 90% | 0% | n.a. | 0% |
+| All | 33 | 53,144 | 6 | 2.0 | 0.9 | 12% | 50% | 59% | 25% |
+
+Read these as a description of the households surveyed, not of the countries. Projects chose their own areas and did not sample to represent a country. "n.a." means fewer than 100 households were asked. Household sizes of zero, which the source records for 2,926 households, are left out of the median. [`AVAILABLE-DATA.md`](AVAILABLE-DATA.md) has the numbers by country.
+
+**Trial participants.** In the Trifinio region of Guatemala, Honduras and El Salvador, 2,331 households were surveyed in 2015 and 1,880 of them again in 2018, around common bean trials. In Rwanda, 445 households of cassava and potato trials were surveyed in 2020 and 2021. Each links to its trial site in tricot-data.
+<!-- summary:end -->
+
 ---
 
 *The rest of this page is for people who work with the files and code directly.*
