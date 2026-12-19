@@ -20,7 +20,8 @@ uv run script/build-tricot-linked.py --socioeco-tricot ../socioeco-tricot --tric
 Then match the trial sites of tricot-data to the households. Run it again after every tricot-data release.
 
 ```sh
-uv run script/build-geo-links.py        # writes data/tricot-linked/trial_sites.parquet and trial_site_cells.parquet
+uv run script/build-geo-links.py --sites ../tricot-data-raw/docs/trial-xy.csv --datasets ../tricot-data-raw/datasets.csv
+                                        # writes data/tricot-linked/trial_sites.parquet and links/*.csv
 ```
 
 Then rewrite the pages that are generated from the tables.
@@ -29,6 +30,8 @@ Then rewrite the pages that are generated from the tables.
 uv run script/available-data.py         # writes AVAILABLE-DATA.md
 uv run script/readme-summary.py         # draws docs/coverage-map.png and rewrites "At a glance" in README.md
 uv run script/check-tricot-overlap.py   # writes docs/TRICOT-OVERLAP.md and docs/tricot-overlap.csv from the latest tricot-data release
+uv run script/write-csv.py              # a CSV beside every Parquet table in data/
+uv run script/links-md.py               # writes LINKS.md from links/, the same script in every maniva layer
 ```
 
 The first build keeps a parquet copy of the source in `raw/` (ignored by git), so later builds take seconds. Never edit `data/` by hand. Record any change that alters a value in `docs/SOURCES.md`.

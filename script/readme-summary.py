@@ -111,7 +111,7 @@ c = cells(hh)
 x, y = eqearth(c.lo, c.la)
 ax.scatter(x, y, s=area(c.n), color=BLUE, alpha=0.6, edgecolor="black", linewidth=0.25, zorder=3)
 sites = ts.rename(columns={"site_cell_lat": "cell_lat", "site_cell_lon": "cell_lon"})
-t = cells(sites[sites.link == "place"])
+t = cells(sites[sites.link == "cell"])
 x, y = eqearth(t.lo, t.la)
 ax.scatter(x, y, s=11, marker="s", facecolor=YELLOW, edgecolor="black", linewidth=0.3, zorder=4)
 t = cells(sites[sites.link == "id"])
@@ -124,7 +124,7 @@ ax.set_aspect("equal")
 ax.axis("off")
 handles = [Line2D([], [], marker="o", linestyle="", markerfacecolor=BLUE, alpha=0.6, markeredgecolor="black", markeredgewidth=0.4, markersize=1.6 * np.sqrt(area(k)), label=f"{n(k)} RHoMIS households") for k in (10, 100, 1000)]
 handles.append(Line2D([], [], marker="D", linestyle="", markerfacecolor=VERMILLION, markeredgecolor="black", markeredgewidth=0.6, markersize=9, label=f"On-farm trial, linked by household ({n((ts.link == 'id').sum())} sites)"))
-handles.append(Line2D([], [], marker="s", linestyle="", markerfacecolor=YELLOW, markeredgecolor="black", markeredgewidth=0.6, markersize=8, label=f"On-farm trial, linked by place ({n((ts.link == 'place').sum())} sites)"))
+handles.append(Line2D([], [], marker="s", linestyle="", markerfacecolor=YELLOW, markeredgecolor="black", markeredgewidth=0.6, markersize=8, label=f"On-farm trial, households in the same 0.1° cell ({n((ts.link == 'cell').sum())} sites)"))
 handles.insert(3, Line2D([], [], linestyle="", label=" "))  # keeps the household sizes and the two trial groups in separate columns
 fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.05), ncol=3, frameon=False, fontsize=12, handletextpad=0.5, columnspacing=1.8)
 fig.text(0.5, 0.02, f"{n(len(hh))} households in {hh.iso.nunique()} countries, and {n((ts.link != 'none').sum())} trial sites linked to them. Each mark is a cell of 0.5 degree. Equal Earth projection.", ha="center", fontsize=11, color="#4d4d4d")
@@ -158,11 +158,11 @@ crops = pd.DataFrame({
 })  # fmt: skip
 tri = th[th.survey.str.startswith("trifinio")]
 grp = []
-for key, label, how in (("id", "Linked by household", "The participant's own household answered a survey"), ("place", "Linked by place", "RHoMIS households surveyed within 50 km of the trial site")):
+for key, label, how in (("id", "Linked by household", "The participant's own household answered a survey"), ("cell", "Linked by cell", "RHoMIS households surveyed in the same 0.1 degree cell as the trial site, about 11 km")):
     g = ts[ts.link == key]
     grp.append({
         "group": label, "how": how, "trials": n(g.trial_id.nunique()), "trial sites": n(len(g)), "crops": g.crop.nunique(), "countries": g.iso3.nunique(),
-        "sites with 30 or more households nearby": n(g.enough_households.sum()),
+        "sites with 30 or more households in the cell": n(g.enough_households.sum()),
     })  # fmt: skip
 grp = pd.DataFrame(grp)
 nolink = ts[ts.link == "none"]
@@ -170,15 +170,15 @@ nolink = ts[ts.link == "none"]
 block = f"""<!-- summary:start -->
 ## At a glance
 
-![World map in the Equal Earth projection. Blue circles show where the {n(len(hh))} RHoMIS households were surveyed, in {hh.iso.nunique()} countries of Africa, Asia and Latin America, with larger circles for more households. Vermillion diamonds mark on-farm trials whose participants answered a household survey, in Central America, Nigeria and Rwanda. Small yellow squares mark on-farm trial sites with surveyed households within 50 km.](docs/coverage-map.png)
+![World map in the Equal Earth projection. Blue circles show where the {n(len(hh))} RHoMIS households were surveyed, in {hh.iso.nunique()} countries of Africa, Asia and Latin America, with larger circles for more households. Vermillion diamonds mark on-farm trials whose participants answered a household survey, in Central America, Nigeria and Rwanda. Small yellow squares mark on-farm trial sites with surveyed households in the same 0.1 degree cell, about 11 km.](docs/coverage-map.png)
 
 **Where.** {n(len(hh))} households in {hh.iso.nunique()} countries, surveyed from {hh.year.min()} to {hh.year.max()} by {hh.id_proj.nunique()} projects. The blue circles are the RHoMIS survey.
 
-**Linked to on-farm trials.** Every trial site of [tricot-data](https://github.com/AgrDataSci/tricot-data) is matched to the households, in two groups.
+**Linked to on-farm trials.** Every trial site of [tricot-data](https://github.com/AgrDataSci/tricot-data) is matched to the households, in two groups, with the link rules that every maniva data layer shares ([`LINKS.md`](LINKS.md)). The trial and site ids are those of tricot-data-raw, the source of tricot-data, for the trials released or ready for release.
 
 {table(grp, list(grp.columns[2:]))}
 
-The vermillion diamonds are the first group and the yellow squares the second. {n(len(nolink))} trial sites have no surveyed household within 50 km, or no coordinates. [`docs/TRICOT-OVERLAP.md`](docs/TRICOT-OVERLAP.md) lists the links by crop and country.
+The vermillion diamonds are the first group and the yellow squares the second. {n(len(nolink))} trial sites have no surveyed household in their cell, or no coordinates. RHoMIS publishes household locations only as 0.1 degree cells, so households are never linked closer than the cell. [`docs/TRICOT-OVERLAP.md`](docs/TRICOT-OVERLAP.md) lists the links by crop and country.
 
 **What they grow.** The 12 crops most households report, of {cr.crop.nunique()} crop names. A household lists up to eight crops.
 

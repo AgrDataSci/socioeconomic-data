@@ -33,8 +33,8 @@ This page says what socioeconomic-data holds, so you can judge whether it fits y
 
 | [`data/tricot-linked/households.parquet`](data/tricot-linked/households.parquet) | household and survey round | 4,656 | 21 | 0.06 MB |
 | [`data/tricot-linked/links.parquet`](data/tricot-linked/links.parquet) | household and trial site | 1,810 | 8 | 0.02 MB |
-| [`data/tricot-linked/trial_sites.parquet`](data/tricot-linked/trial_sites.parquet) | trial site of tricot-data | 120,585 | 22 | 0.62 MB |
-| [`data/tricot-linked/trial_site_cells.parquet`](data/tricot-linked/trial_site_cells.parquet) | trial site and RHoMIS cell within the radius | 365,135 | 6 | 0.91 MB |
+| [`data/tricot-linked/trial_sites.parquet`](data/tricot-linked/trial_sites.parquet) | trial site of tricot-data | 121,572 | 21 | 0.49 MB |
+| [`links/rhomis-tricot.csv`](links/rhomis-tricot.csv), [`links/participants-tricot.csv`](links/participants-tricot.csv) | link, in the shared maniva format | 28,663, 1,810 | 17 | CSV, see [`LINKS.md`](LINKS.md) |
 
 The household tables are keyed by `id_unique` and the trial site tables by `site_id`. Every decision that changes a value is in [docs/SOURCES.md](docs/SOURCES.md).
 
@@ -157,15 +157,15 @@ Each crop row holds the harvest, the amounts sold and eaten, income and price, w
 
 ## On-farm trials linked to households
 
-`trial_sites.parquet` holds every trial site of tricot-data, 120,585 sites of 714 trials, in two linked groups.
+`trial_sites.parquet` holds every trial site of tricot-data, 121,572 sites of 764 trials, in two linked groups.
 
-| group | `link` | trials | trial sites | with 30 or more households nearby |
+| group | `link` | trials | trial sites | with 30 or more households in the cell |
 |---|---|---:|---:|---:|
-| Linked by household. The participant's own household answered a survey | `id` | 7 | 1,378 | 1,192 |
-| Linked by place. RHoMIS households surveyed within 50 km of the site | `place` | 422 | 60,992 | 52,173 |
-| Not linked | `none` | 494 | 58,215 | 0 |
+| Linked by household. The participant's own household answered a survey | `id` | 7 | 1,378 | 345 |
+| Linked by cell. RHoMIS households surveyed in the same 0.1 degree cell as the site, about 11 km | `cell` | 314 | 28,011 | 16,044 |
+| Not linked | `none` | 699 | 92,183 | 0 |
 
-For a site linked by place the table gives the radius used, the number of households, how many grow the trial crop, the projects and years they come from, and the medians of the six indicators that describe a place. The medians are filled only with 30 or more households. `trial_site_cells.parquet` lists the RHoMIS cells behind each site, to fetch the households themselves.
+For a site linked by cell the table gives the number of households in the cell, how many grow the trial crop, the projects and years they come from, and the medians of the six indicators that describe a place. The medians are filled only with 30 or more households. `site_cell_lat` and `site_cell_lon` match the `cell_lat` and `cell_lon` of `rhomis_households`, to fetch the households themselves. The cell is the link rule that every maniva data layer shares, see [`LINKS.md`](LINKS.md). Every table is also a CSV of the same name.
 
 ## tricot-linked surveys
 
