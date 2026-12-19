@@ -144,7 +144,7 @@ The 40 crop names with the most households, of {cr.crop.nunique()}. A household 
 
 Each crop row holds the harvest, the amounts sold and eaten, income and price, what the crop is used for, who controls its revenue and consumption, and whether it got improved seed, fertiliser, irrigation, pesticides or storage.
 
-## On-farm trials linked to households
+## tricot trials linked to households
 
 `trial_sites.parquet` holds every trial site of tricot-data, {n(len(ts))} sites of {n(ts.trial_id.nunique())} trials, in two linked groups.
 

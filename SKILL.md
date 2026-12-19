@@ -21,7 +21,7 @@ Read [AVAILABLE-DATA.md](https://raw.githubusercontent.com/AgrDataSci/socioecono
 |---|---|---|---|
 | Farm households around points: who, land, livestock, crops, market orientation, welfare | [rhomis-households](skills/rhomis-households/SKILL.md) | RHoMIS v2.0, 53,144 households, 33 countries, 2015-2023, CC0 1.0 | ready |
 | The households of tricot trial participants and their controls, joined to trial sites: common bean in Guatemala, Honduras and El Salvador (baseline 2015, endline 2018), cassava and potato in Rwanda, cassava in Nigeria | [tricot-linked-households](skills/tricot-linked-households/SKILL.md) | Trifinio and Rwanda trial surveys, 4,656 survey records, and a link table of 1,645 households to 1,378 trial sites, CC0 1.0 | ready |
-| The households around any on-farm trial site of tricot-data, already matched by the 0.1 degree cell of the site, with counts and place medians per site | [tricot-linked-households](skills/tricot-linked-households/SKILL.md) | RHoMIS v2.0 matched to every trial site, 28,011 sites linked by cell | ready |
+| The households around any tricot trial site of tricot-data, already matched by the 0.1 degree cell of the site, with counts and place medians per site | [tricot-linked-households](skills/tricot-linked-households/SKILL.md) | RHoMIS v2.0 matched to every trial site, 28,011 sites linked by cell | ready |
 | Further household surveys and richer socioeconomic indicators | none yet | to be decided | under development, do not look for it |
 
 Open only the skill the question needs.

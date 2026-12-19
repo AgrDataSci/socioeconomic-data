@@ -123,8 +123,8 @@ ax.set_ylim(ring[:, 1].min() - pad, ring[:, 1].max() + pad)
 ax.set_aspect("equal")
 ax.axis("off")
 handles = [Line2D([], [], marker="o", linestyle="", markerfacecolor=BLUE, alpha=0.6, markeredgecolor="black", markeredgewidth=0.4, markersize=1.6 * np.sqrt(area(k)), label=f"{n(k)} RHoMIS households") for k in (10, 100, 1000)]
-handles.append(Line2D([], [], marker="D", linestyle="", markerfacecolor=VERMILLION, markeredgecolor="black", markeredgewidth=0.6, markersize=9, label=f"On-farm trial, linked by household ({n((ts.link == 'id').sum())} sites)"))
-handles.append(Line2D([], [], marker="s", linestyle="", markerfacecolor=YELLOW, markeredgecolor="black", markeredgewidth=0.6, markersize=8, label=f"On-farm trial, households in the same 0.1° cell ({n((ts.link == 'cell').sum())} sites)"))
+handles.append(Line2D([], [], marker="D", linestyle="", markerfacecolor=VERMILLION, markeredgecolor="black", markeredgewidth=0.6, markersize=9, label=f"tricot trial, linked by household ({n((ts.link == 'id').sum())} sites)"))
+handles.append(Line2D([], [], marker="s", linestyle="", markerfacecolor=YELLOW, markeredgecolor="black", markeredgewidth=0.6, markersize=8, label=f"tricot trial, households in the same 0.1° cell ({n((ts.link == 'cell').sum())} sites)"))
 handles.insert(3, Line2D([], [], linestyle="", label=" "))  # keeps the household sizes and the two trial groups in separate columns
 fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.05), ncol=3, frameon=False, fontsize=12, handletextpad=0.5, columnspacing=1.8)
 fig.text(0.5, 0.02, f"{n(len(hh))} households in {hh.iso.nunique()} countries, and {n((ts.link != 'none').sum())} trial sites linked to them. Each mark is a cell of 0.5 degree. Equal Earth projection.", ha="center", fontsize=11, color="#4d4d4d")
@@ -170,11 +170,11 @@ nolink = ts[ts.link == "none"]
 block = f"""<!-- summary:start -->
 ## At a glance
 
-![World map in the Equal Earth projection. Blue circles show where the {n(len(hh))} RHoMIS households were surveyed, in {hh.iso.nunique()} countries of Africa, Asia and Latin America, with larger circles for more households. Vermillion diamonds mark on-farm trials whose participants answered a household survey, in Central America, Nigeria and Rwanda. Small yellow squares mark on-farm trial sites with surveyed households in the same 0.1 degree cell, about 11 km.](docs/coverage-map.png)
+![World map in the Equal Earth projection. Blue circles show where the {n(len(hh))} RHoMIS households were surveyed, in {hh.iso.nunique()} countries of Africa, Asia and Latin America, with larger circles for more households. Vermillion diamonds mark tricot trials whose participants answered a household survey, in Central America, Nigeria and Rwanda. Small yellow squares mark tricot trial sites with surveyed households in the same 0.1 degree cell, about 11 km.](docs/coverage-map.png)
 
 **Where.** {n(len(hh))} households in {hh.iso.nunique()} countries, surveyed from {hh.year.min()} to {hh.year.max()} by {hh.id_proj.nunique()} projects. The blue circles are the RHoMIS survey.
 
-**Linked to on-farm trials.** Every trial site of [tricot-data](https://github.com/AgrDataSci/tricot-data) is matched to the households, in two groups, with the link rules that every maniva data layer shares ([`LINKS.md`](LINKS.md)). The trial and site ids are those of tricot-data-raw, the source of tricot-data, for the trials released or ready for release.
+**Linked to tricot trials.** Every trial site of [tricot-data](https://github.com/AgrDataSci/tricot-data) is matched to the households, in two groups, with the link rules that every maniva data layer shares ([`LINKS.md`](LINKS.md)). The trial and site ids are those of tricot-data-raw, the source of tricot-data, for the trials released or ready for release.
 
 {table(grp, list(grp.columns[2:]))}
 
