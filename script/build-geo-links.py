@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["duckdb", "numpy", "pandas", "pyarrow"]
 # ///
-"""Links every on-farm trial site of tricot to the household survey data, with the link rules
+"""Links every tricot trial site of tricot to the household survey data, with the link rules
 that every maniva data layer shares (see LINKS.md).
 
   linked by id    the participant's own household answered a survey (data/tricot-linked/links.parquet)

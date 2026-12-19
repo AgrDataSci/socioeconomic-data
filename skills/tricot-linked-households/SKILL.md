@@ -1,6 +1,6 @@
 ---
 name: tricot-linked-households
-description: Links every on-farm trial site of tricot-data to household survey data, in two groups, by household id where the participants were surveyed and by cell where RHoMIS households were surveyed in the same 0.1 degree cell as the site. Use when a user wants the socioeconomic context of a trial or of its sites, or when a user wants the socioeconomic profile of the farmers who ran a trial (common bean in Trifinio, Central America; cassava and potato in Rwanda; cassava in Nigeria), a baseline against endline comparison of trial participants and controls, or trial results split by household characteristics. No key needed.
+description: Links every tricot trial site of tricot-data to household survey data, in two groups, by household id where the participants were surveyed and by cell where RHoMIS households were surveyed in the same 0.1 degree cell as the site. Use when a user wants the socioeconomic context of a trial or of its sites, or when a user wants the socioeconomic profile of the farmers who ran a trial (common bean in Trifinio, Central America; cassava and potato in Rwanda; cassava in Nigeria), a baseline against endline comparison of trial participants and controls, or trial results split by household characteristics. No key needed.
 ---
 
 # Households of tricot trial participants

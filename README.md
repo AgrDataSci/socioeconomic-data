@@ -49,11 +49,11 @@ One caution holds for the RHoMIS survey. Its households are the farm population 
 <!-- summary:start -->
 ## At a glance
 
-![World map in the Equal Earth projection. Blue circles show where the 53,144 RHoMIS households were surveyed, in 33 countries of Africa, Asia and Latin America, with larger circles for more households. Vermillion diamonds mark on-farm trials whose participants answered a household survey, in Central America, Nigeria and Rwanda. Small yellow squares mark on-farm trial sites with surveyed households in the same 0.1 degree cell, about 11 km.](docs/coverage-map.png)
+![World map in the Equal Earth projection. Blue circles show where the 53,144 RHoMIS households were surveyed, in 33 countries of Africa, Asia and Latin America, with larger circles for more households. Vermillion diamonds mark tricot trials whose participants answered a household survey, in Central America, Nigeria and Rwanda. Small yellow squares mark tricot trial sites with surveyed households in the same 0.1 degree cell, about 11 km.](docs/coverage-map.png)
 
 **Where.** 53,144 households in 33 countries, surveyed from 2015 to 2023 by 80 projects. The blue circles are the RHoMIS survey.
 
-**Linked to on-farm trials.** Every trial site of [tricot-data](https://github.com/AgrDataSci/tricot-data) is matched to the households, in two groups, with the link rules that every maniva data layer shares ([`LINKS.md`](LINKS.md)). The trial and site ids are those of tricot-data-raw, the source of tricot-data, for the trials released or ready for release.
+**Linked to tricot trials.** Every trial site of [tricot-data](https://github.com/AgrDataSci/tricot-data) is matched to the households, in two groups, with the link rules that every maniva data layer shares ([`LINKS.md`](LINKS.md)). The trial and site ids are those of tricot-data-raw, the source of tricot-data, for the trials released or ready for release.
 
 | group | how | trials | trial sites | crops | countries | sites with 30 or more households in the cell |
 |---|---|---:|---:|---:|---:|---:|
@@ -99,11 +99,11 @@ Read these as a description of the households surveyed, not of the countries. Pr
 
 ## Connections to other layers
 
-socioeconomic-data links its households to the on-farm trials of tricot-data, and agronomy-data links its study sites to the same households, under the same rules in every maniva layer. [`LINKS.md`](LINKS.md) explains the rules and summarises each link table, and the tables are plain CSV in [`links/`](links), so you can open them in GitHub or a spreadsheet.
+socioeconomic-data links its households to the tricot trials of tricot-data, and agronomy-data links its study sites to the same households, under the same rules in every maniva layer. [`LINKS.md`](LINKS.md) explains the rules and summarises each link table, and the tables are plain CSV in [`links/`](links), so you can open them in GitHub or a spreadsheet.
 
 ```mermaid
 flowchart LR
-  T["tricot-data<br/>on-farm trials<br/>trial_id, site_id"]
+  T["tricot-data<br/>tricot trials<br/>trial_id, site_id"]
   A["agronomy-data<br/>ERA studies<br/>Site.Key"]
   S["socioeconomic-data<br/>RHoMIS households<br/>0.1° cell, household id"]
   A -- "tricot site within 1 km or 5 km,<br/>or in the same 0.1° cell" --> T

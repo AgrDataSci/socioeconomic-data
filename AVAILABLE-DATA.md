@@ -155,7 +155,7 @@ The 40 crop names with the most households, of 191. A household lists up to eigh
 
 Each crop row holds the harvest, the amounts sold and eaten, income and price, what the crop is used for, who controls its revenue and consumption, and whether it got improved seed, fertiliser, irrigation, pesticides or storage.
 
-## On-farm trials linked to households
+## tricot trials linked to households
 
 `trial_sites.parquet` holds every trial site of tricot-data, 121,572 sites of 764 trials, in two linked groups.
 
