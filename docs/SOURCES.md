@@ -158,24 +158,27 @@ The project `s4n` of 2015 in `rhomis_households` (164 households in Guatemala) c
 area and year as the Trifinio baseline and may hold the same households. This is not confirmed,
 so do not add the two together.
 
-### Links by place (`trial_sites.parquet`, `trial_site_cells.parquet`)
+### Links by cell (`trial_sites.parquet`)
 
-Built by `script/build-geo-links.py` from the sites table of tricot-data and the RHoMIS tables.
-The rule is the one of the `rhomis-households` skill and rests on the Moran's I evidence above.
+Built by `script/build-geo-links.py` from `docs/trial-xy.csv` of tricot-data-raw, the source of
+tricot-data, and the RHoMIS tables. The rule is the one every maniva data layer shares
+(`LINKS.md`), set on 19 Dec 2026 to keep links within reach of the same community. It replaces
+the earlier rule of 25 km, widened to 50 km, which reached places one or two hours away by road.
 
-- Distance is on the great circle from the site to the centre of each RHoMIS cell of 0.1 degree.
-  tricot coordinates are shifted or rounded to protect participants, so distances are approximate.
-- A site takes the households within 25 km. With fewer than 30 it takes those within 50 km, and
-  `radius_km` says which.
-- `link` is `id` when the site has a household in `links.parquet`, `place` when it has at least one
-  RHoMIS household inside its radius, and `none` otherwise. A site linked by id keeps its counts
-  by place as well.
+- A site takes the RHoMIS households of the 0.1 degree cell that holds it, about 11 km. RHoMIS
+  publishes household locations only as these cells, so no closer link exists. tricot coordinates
+  are rounded to about 1 km, so a site near a cell edge can fall in the neighbouring cell.
+- `link` is `id` when the site has a household in `links.parquet`, `cell` when its cell has at
+  least one RHoMIS household, and `none` otherwise. A site linked by id keeps its cell counts as
+  well.
 - The six medians are the indicators that are spatially structured. They are filled only with 30
-  or more households. Income and land are not summarised per site, since they are not structured
-  in space.
-- `households_trial_crop` counts households that report the trial crop, with the crop names of
-  `script/tricot-crops.csv`.
+  or more households in the cell. Income and land are not summarised per site, since they are not
+  structured in space.
+- `households_trial_crop` counts households of the cell that report the trial crop, with the crop
+  names of `script/tricot-crops.csv`.
 - The table holds the site id and the site rounded to 0.1 degree. It holds no other site
   variable, which stay in tricot-data.
-- Built on 17 Dec 2026 from the 714 trials prepared for the next tricot-data release. Rebuild it
-  after each tricot-data release.
+- Uses only trials released or ready for release; trials pending the data producer's approval
+  and embargoed trials are left out. Rebuild it after each tricot-data release.
+- The `rhomis-households` skill keeps its own rule (25 km, widened to 50 km) for points that are
+  not trial sites, where the user asks who farms around a place.

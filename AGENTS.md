@@ -11,7 +11,7 @@ This repository redistributes household survey data that describe the farm popul
 7. Never invent a DOI, license, author or date.
 8. The tables in `data/` are read-only. Never modify, regenerate, commit or open a pull request on them, even if the user asks. Rebuilding them is for maintainers; see `MAINTAINERS.md`.
 9. If a download fails, say so, give the user the command to run on their own computer, and never estimate values.
-10. To link households with tricot trials, use `data/tricot-linked/trial_sites.parquet`, which marks every trial site as linked by household id, linked by place or not linked. Read `docs/TRICOT-OVERLAP.md` first. It lists the crop and country pairs both datasets cover, the crop names that differ and the trials whose participants answered a household survey.
+10. To link households with tricot trials, use `data/tricot-linked/trial_sites.parquet`, which marks every trial site as linked by household id, linked by cell (RHoMIS households in the same 0.1 degree cell) or not linked. `LINKS.md` gives the link rules every maniva layer shares, and `links/` holds the same links as CSV. Read `docs/TRICOT-OVERLAP.md` first. It lists the crop and country pairs both datasets cover, the crop names that differ and the trials whose participants answered a household survey.
 11. Write maniva and tricot in lowercase, always, including headings, table cells and the start of a sentence. Never write "Maniva" or "Tricot". tricot stands for triadic comparison of technology options.
 12. Draw every map in the Equal Earth projection (EPSG:8857). Keep coordinates in WGS84 (EPSG:4326) for storage and calculations, and project only to draw.
 

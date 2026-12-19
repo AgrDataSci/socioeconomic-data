@@ -1,11 +1,11 @@
 cff-version: 1.2.0
 message: >-
-  The data here are redistributed. Cite the source of every value you use,
-  named in DATA-LICENSES.md and at the end of each skill, for RHoMIS
-  doi:10.7910/DVN/WS38SA. Cite socioeconomic-data as below only as the access
-  route.
+  The household data here are redistributed. Cite the source of every value
+  you use, named in DATA-LICENSES.md and at the end of each skill, for RHoMIS
+  doi:10.7910/DVN/WS38SA. Cite socioeconomic-data as below for the access
+  route, the harmonised tables and the links to other maniva layers.
 type: software
-title: "socioeconomic-data. Openly licensed household survey data for AI agents and code"
+title: "Socioeconomic data for research. AI-ready access to household survey data"
 abstract: >-
   Redistributes published household survey data as small analysis-ready
   Parquet tables, with AI agent skills that describe the farm population
@@ -13,8 +13,12 @@ abstract: >-
   RHoMIS, the Rural Household Multiple Indicator Survey, published under
   CC0 1.0 by its authors. A second set holds the household surveys of tricot
   trial participants in Central America and Rwanda, linked to their trial
-  sites in tricot-data. Each dataset keeps the license and the credit of
-  its producers, and the scripts that build the tables record every change.
+  sites in tricot-data. Every on-farm trial site of tricot-data is linked to
+  the households by household id, where the participants were surveyed, or by
+  the 0.1 degree cell that holds the site, with the link rules that every
+  maniva data layer shares. Each dataset keeps the license and the credit of
+  its producers, and the scripts that build the tables and links record every
+  change.
   Built for breeders and product teams deciding who a variety is for, for use
   with tricot trials or on its own. The repository is the socioeconomic data
   layer of maniva, an open commons for agricultural research
@@ -31,7 +35,9 @@ authors:
     orcid: https://orcid.org/0000-0002-7571-7845
     affiliation: "Bioversity International"
 repository-code: https://github.com/AgrDataSci/socioeconomic-data
-license: MIT
+license:
+  - MIT
+  - CC0-1.0
 keywords:
   - socioeconomic data
   - household survey
@@ -52,6 +58,33 @@ references:
     authors:
       - family-names: Gorman
         given-names: L.
+      - name: "and co-authors, as listed in the source record"
+  - type: data
+    title: "Characterisation of rural households: a baseline survey for crowdsourcing crop improvement and climate adaptation in Central America"
+    doi: 10.7910/DVN/PA2BCY
+    license: CC0-1.0
+    authors:
+      - family-names: van Etten
+        given-names: J.
+      - family-names: de Sousa
+        given-names: K.
+      - family-names: Hammond
+        given-names: J.
+      - family-names: Suchini
+        given-names: J. G.
+      - family-names: Mercado
+        given-names: L.
+      - family-names: van Wijk
+        given-names: M.
+  - type: data
+    title: "Global multi-crop agricultural trial data supported by citizen science"
+    doi: 10.5281/zenodo.17112491
+    license: CC0-1.0
+    authors:
+      - family-names: de Sousa
+        given-names: Kauê
+      - family-names: Laporte
+        given-names: Marie-Angélique
       - name: "and co-authors, as listed in the source record"
   - type: software
     title: "maniva. An open commons for agricultural research"

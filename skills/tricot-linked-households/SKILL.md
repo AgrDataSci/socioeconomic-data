@@ -1,6 +1,6 @@
 ---
 name: tricot-linked-households
-description: Links every on-farm trial site of tricot-data to household survey data, in two groups, by household id where the participants were surveyed and by place where RHoMIS households were surveyed within 50 km. Use when a user wants the socioeconomic context of a trial or of its sites, or when a user wants the socioeconomic profile of the farmers who ran a trial (common bean in Trifinio, Central America; cassava and potato in Rwanda; cassava in Nigeria), a baseline against endline comparison of trial participants and controls, or trial results split by household characteristics. No key needed.
+description: Links every on-farm trial site of tricot-data to household survey data, in two groups, by household id where the participants were surveyed and by cell where RHoMIS households were surveyed in the same 0.1 degree cell as the site. Use when a user wants the socioeconomic context of a trial or of its sites, or when a user wants the socioeconomic profile of the farmers who ran a trial (common bean in Trifinio, Central America; cassava and potato in Rwanda; cassava in Nigeria), a baseline against endline comparison of trial participants and controls, or trial results split by household characteristics. No key needed.
 ---
 
 # Households of tricot trial participants
@@ -23,20 +23,22 @@ Most household data in this repository describe the population around a place. T
 | `link` | Meaning | How to use it |
 |---|---|---|
 | `id` | The participant's own household answered a survey | Join through `links.parquet`. The household is the trial farmer |
-| `place` | RHoMIS households were surveyed within 50 km of the site | Use the counts and medians of the row. The households are neighbours of the trial, not its participants |
-| `none` | No surveyed household within 50 km, or no coordinates | Say so. Describe the country only if the user asks |
+| `cell` | RHoMIS households were surveyed in the same 0.1 degree cell as the site, about 11 km | Use the counts and medians of the row. The households are neighbours of the trial, not its participants |
+| `none` | No surveyed household in the cell, or no coordinates | Say so. Describe the country only if the user asks |
 
-Always tell the user which group a number comes from. Never present a link by place as the profile of the trial farmers.
+Always tell the user which group a number comes from. Never present a link by cell as the profile of the trial farmers. The cell is the link rule that every maniva data layer shares (`LINKS.md`). RHoMIS publishes household locations only as 0.1 degree cells, so no closer link exists.
 
-Columns of `trial_sites`: `trial_id`, `site_id`, `trial_type`, `crop`, `iso3`, `site_cell_lat`, `site_cell_lon` (site rounded to 0.1 degree), `link`, `households_by_id`, `radius_km` (25, or 50 when fewer than 30 households at 25), `households`, `enough_households` (30 or more), `households_trial_crop`, `projects`, `first_year`, `last_year`, and `median_harvest_sold_share`, `median_off_farm_income_share`, `median_hh_size`, `median_female_controlled_share`, `median_poverty_likelihood`, `median_livestock_tlu`. The medians are filled only with 30 or more households.
+Columns of `trial_sites`: `trial_id`, `site_id`, `trial_type`, `crop`, `iso3`, `site_cell_lat`, `site_cell_lon` (site rounded to 0.1 degree), `link`, `households_by_id`, `households` (in the cell), `enough_households` (30 or more), `households_trial_crop`, `projects`, `first_year`, `last_year`, and `median_harvest_sold_share`, `median_off_farm_income_share`, `median_hh_size`, `median_female_controlled_share`, `median_poverty_likelihood`, `median_livestock_tlu`. The medians are filled only with 30 or more households.
 
-`trial_site_cells.parquet` lists, for each site, the RHoMIS cells inside its radius with `cell_lat`, `cell_lon`, `km` and `households`. Join it to `rhomis_households.parquet` on the cell to get the households themselves, for example to report income or land as distributions.
+`site_cell_lat` and `site_cell_lon` match `cell_lat` and `cell_lon` of `rhomis_households.parquet`. Join on them to get the households themselves, for example to report income or land as distributions.
 
 ```python
 ts = con.sql(f"select * from '{base}/tricot-linked/trial_sites.parquet' where trial_id = '3b1a821a175v'").df()
-cells = con.sql(f"select * from '{base}/tricot-linked/trial_site_cells.parquet' where trial_id = '3b1a821a175v'").df()
-near = con.sql(f"select c.site_id, c.km, h.* from cells c join '{base}/rhomis_households.parquet' h using (cell_lat, cell_lon)").df()
+near = con.sql(f"""select t.site_id, h.* from ts t join '{base}/rhomis_households.parquet' h
+                  on round(h.cell_lat, 1) = t.site_cell_lat and round(h.cell_lon, 1) = t.site_cell_lon""").df()
 ```
+
+Every table is also a CSV of the same name, for tools that do not read Parquet.
 
 Run this after the block under Read, which sets `con` and `base`.
 
@@ -77,7 +79,7 @@ For Nigeria the `table` column says `rhomis_households`, so join `id_unique` to 
 4. `hfias_score` and `ppi_score` are scores, not classes or likelihoods. Do not compare them with `food_insecurity` or `poverty_likelihood` of `rhomis_households` without the official conversion tables.
 5. Compare baseline and endline only on columns both rounds hold: household size, land owned, months of food shortage and the hunger scale.
 6. For group differences in trial rankings, follow the use case `do-user-groups-prefer-different-varieties` of tricot-analysis-workflows.
-7. For sites linked by place, report the radius, the household count, and the projects and years, as the `rhomis-households` skill asks. A survey year can be years away from the trial season.
+7. For sites linked by cell, report that the households share the 0.1 degree cell of the site, the household count, and the projects and years. A survey year can be years away from the trial season.
 8. The data are read-only.
 
 ## Caveats

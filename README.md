@@ -49,18 +49,18 @@ One caution holds for the RHoMIS survey. Its households are the farm population 
 <!-- summary:start -->
 ## At a glance
 
-![World map in the Equal Earth projection. Blue circles show where the 53,144 RHoMIS households were surveyed, in 33 countries of Africa, Asia and Latin America, with larger circles for more households. Vermillion diamonds mark on-farm trials whose participants answered a household survey, in Central America, Nigeria and Rwanda. Small yellow squares mark on-farm trial sites with surveyed households within 50 km.](docs/coverage-map.png)
+![World map in the Equal Earth projection. Blue circles show where the 53,144 RHoMIS households were surveyed, in 33 countries of Africa, Asia and Latin America, with larger circles for more households. Vermillion diamonds mark on-farm trials whose participants answered a household survey, in Central America, Nigeria and Rwanda. Small yellow squares mark on-farm trial sites with surveyed households in the same 0.1 degree cell, about 11 km.](docs/coverage-map.png)
 
 **Where.** 53,144 households in 33 countries, surveyed from 2015 to 2023 by 80 projects. The blue circles are the RHoMIS survey.
 
-**Linked to on-farm trials.** Every trial site of [tricot-data](https://github.com/AgrDataSci/tricot-data) is matched to the households, in two groups.
+**Linked to on-farm trials.** Every trial site of [tricot-data](https://github.com/AgrDataSci/tricot-data) is matched to the households, in two groups, with the link rules that every maniva data layer shares ([`LINKS.md`](LINKS.md)). The trial and site ids are those of tricot-data-raw, the source of tricot-data, for the trials released or ready for release.
 
-| group | how | trials | trial sites | crops | countries | sites with 30 or more households nearby |
+| group | how | trials | trial sites | crops | countries | sites with 30 or more households in the cell |
 |---|---|---:|---:|---:|---:|---:|
-| Linked by household | The participant's own household answered a survey | 7 | 1,378 | 3 | 5 | 1,192 |
-| Linked by place | RHoMIS households surveyed within 50 km of the trial site | 422 | 60,992 | 49 | 20 | 52,173 |
+| Linked by household | The participant's own household answered a survey | 7 | 1,378 | 3 | 4 | 345 |
+| Linked by cell | RHoMIS households surveyed in the same 0.1 degree cell as the trial site, about 11 km | 314 | 28,011 | 44 | 16 | 16,044 |
 
-The vermillion diamonds are the first group and the yellow squares the second. 58,215 trial sites have no surveyed household within 50 km, or no coordinates. [`docs/TRICOT-OVERLAP.md`](docs/TRICOT-OVERLAP.md) lists the links by crop and country.
+The vermillion diamonds are the first group and the yellow squares the second. 92,183 trial sites have no surveyed household in their cell, or no coordinates. RHoMIS publishes household locations only as 0.1 degree cells, so households are never linked closer than the cell. [`docs/TRICOT-OVERLAP.md`](docs/TRICOT-OVERLAP.md) lists the links by crop and country.
 
 **What they grow.** The 12 crops most households report, of 191 crop names. A household lists up to eight crops.
 
@@ -97,6 +97,21 @@ Read these as a description of the households surveyed, not of the countries. Pr
 **Households of trial participants.** In the Trifinio region of Guatemala, Honduras and El Salvador, 2,331 households were surveyed in 2015 and 1,880 of them again in 2018, around common bean trials. In Rwanda, 445 households of cassava and potato trials were surveyed in 2020 and 2021. Each links to its trial site in tricot-data.
 <!-- summary:end -->
 
+## Connections to other layers
+
+socioeconomic-data links its households to the on-farm trials of tricot-data, and agronomy-data links its study sites to the same households, under the same rules in every maniva layer. [`LINKS.md`](LINKS.md) explains the rules and summarises each link table, and the tables are plain CSV in [`links/`](links), so you can open them in GitHub or a spreadsheet.
+
+```mermaid
+flowchart LR
+  T["tricot-data<br/>on-farm trials<br/>trial_id, site_id"]
+  A["agronomy-data<br/>ERA studies<br/>Site.Key"]
+  S["socioeconomic-data<br/>RHoMIS households<br/>0.1° cell, household id"]
+  A -- "tricot site within 1 km or 5 km,<br/>or in the same 0.1° cell" --> T
+  A -- "RHoMIS households in<br/>the same 0.1° cell" --> S
+  S -- "same 0.1° cell, or the trial<br/>participant's own household" --> T
+```
+
+
 ---
 
 *The rest of this page is for people who work with the files and code directly.*
@@ -125,8 +140,10 @@ In [`data/`](data), read with DuckDB or `arrow` straight from the raw GitHub URL
 | `data/rhomis_crops.parquet` | One row per household and crop, keys `id_unique` and `crop`, 1.2 MB |
 | `data/tricot-linked/households.parquet` | One row per household and survey round for trial participants, key `id_unique` |
 | `data/tricot-linked/links.parquet` | Household to tricot-data `trial_id` and `site_id` |
-| `data/tricot-linked/trial_sites.parquet` | Every trial site of tricot-data, linked by household id, linked by place or not linked, with the households around it |
-| `data/tricot-linked/trial_site_cells.parquet` | Trial site to the RHoMIS cells within its radius |
+| `data/tricot-linked/trial_sites.parquet` | Every trial site of tricot-data, linked by household id, linked by cell or not linked, with the households of its cell |
+| [`links/`](links) and [`LINKS.md`](LINKS.md) | The links to tricot-data in the shared maniva format, as CSV, and their rules |
+
+Every table in `data/` is also a CSV of the same name, for spreadsheets and tools that do not read Parquet.
 | [`docs/SOURCES.md`](docs/SOURCES.md) | Where each source comes from and every decision that changes a value |
 | [`docs/TRICOT-OVERLAP.md`](docs/TRICOT-OVERLAP.md) | The crops and places the households share with the tricot trials |
 
@@ -146,7 +163,8 @@ One folder per skill under `skills/`. Each has a `SKILL.md` an agent reads and a
 The household tables connect to the rest of maniva through the same keys, where and what.
 
 - **[tricot-data](https://github.com/AgrDataSci/tricot-data), by household.** For seven trials the participants answered a household survey. `links.parquet` joins 1,645 households to 1,378 trial sites, so rankings can be read with the household behind them.
-- **[tricot-data](https://github.com/AgrDataSci/tricot-data), by place.** Every trial site is already matched to the RHoMIS households within 50 km, in `trial_sites.parquet`. 60,992 sites of 422 trials are linked this way, and 52,173 of them have 30 or more households nearby. [`docs/TRICOT-OVERLAP.md`](docs/TRICOT-OVERLAP.md) lists the crop and country pairs where the link is strongest, the crop names that still differ and the variables both datasets record.
+- **[tricot-data](https://github.com/AgrDataSci/tricot-data), by cell.** Every trial site is already matched to the RHoMIS households of its 0.1 degree cell, in `trial_sites.parquet`. 28,011 sites of 314 trials are linked this way, and 16,044 of them have 30 or more households in the cell. [`docs/TRICOT-OVERLAP.md`](docs/TRICOT-OVERLAP.md) lists the crop and country pairs where the link is strongest, the crop names that still differ and the variables both datasets record.
+- **[agronomy-data](https://github.com/AgrDataSci/agronomy-data), by cell.** agronomy-data links its ERA study sites to the RHoMIS households of the same cell, under the same rules. [`LINKS.md`](LINKS.md) shows who holds which link.
 - **[environment-data](https://github.com/AgrDataSci/environment-data).** Its skills take the same `id`, `lat`, `lon` table, so weather, soil and households for the same points sit side by side.
 - **[tricot-analysis-workflows](https://github.com/AgrDataSci/tricot-analysis-workflows).** Holds the methods for analysing trial data. Household data add who a result applies to.
 
@@ -192,7 +210,9 @@ The code is under the [MIT license](LICENSE), with rights held by the Internatio
 
 ## Cite
 
-Cite the data source first, as under [Credits](#credits). socioeconomic-data is the access route and does not replace that citation. To cite this repository, use [`CITATION.cff`](CITATION.cff).
+Cite the data source first, as under [Credits](#credits). socioeconomic-data does not replace that citation. Cite socioeconomic-data for the access route, the harmonised tables and the links to other maniva layers. It will have a Zenodo DOI from its first release; until then, use [`CITATION.cff`](CITATION.cff).
+
+> Youngberg B, de Sousa K (2026). Socioeconomic data for research. AI-ready access to household survey data. Version 0.1.0. https://github.com/AgrDataSci/socioeconomic-data
 
 When you use socioeconomic-data through maniva, cite maniva too.
 

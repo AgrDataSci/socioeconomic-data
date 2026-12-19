@@ -28,8 +28,8 @@ Read AVAILABLE-DATA.md first, then SKILL.md. RHoMIS households are the populatio
 - [rhomis_crops.parquet](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/rhomis_crops.parquet): one row per household and crop
 - [tricot-linked/households.parquet](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/tricot-linked/households.parquet): one row per household and survey round, trial participants and controls
 - [tricot-linked/links.parquet](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/tricot-linked/links.parquet): household to tricot-data trial_id and site_id
-- [tricot-linked/trial_sites.parquet](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/tricot-linked/trial_sites.parquet): every on-farm trial site of tricot-data, linked by household id, linked by place or not linked, with the households around it
-- [tricot-linked/trial_site_cells.parquet](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/tricot-linked/trial_site_cells.parquet): trial site to the RHoMIS cells within its radius
+- [tricot-linked/trial_sites.parquet](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/data/tricot-linked/trial_sites.parquet): every on-farm trial site of tricot-data, linked by household id, linked by cell or not linked, with the households of its 0.1 degree cell
+- [LINKS.md](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/LINKS.md): the links to other maniva layers, their shared rules and the CSV link tables in links/
 - [tricot-crops.csv](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/script/tricot-crops.csv): RHoMIS crop names paired with tricot crop names
 
 ## Related layers
@@ -38,4 +38,5 @@ Read AVAILABLE-DATA.md first, then SKILL.md. RHoMIS households are the populatio
 - [glossary](https://raw.githubusercontent.com/AgrDataSci/maniva/main/GLOSSARY.md): plain explanations of the terms used across maniva
 - [tricot-data](https://raw.githubusercontent.com/AgrDataSci/tricot-data/main/SKILL.md): trial sites to describe the population around
 - [environment-data](https://raw.githubusercontent.com/AgrDataSci/environment-data/main/SKILL.md): weather, elevation and soil for the same points
+- [agronomy-data](https://raw.githubusercontent.com/AgrDataSci/agronomy-data/main/SKILL.md): published evidence on farming practices, linked to the same households by cell
 - [tricot-analysis-workflows](https://raw.githubusercontent.com/AgrDataSci/tricot-analysis-workflows/main/SKILL.md): the methods that analyse trial data

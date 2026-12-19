@@ -1,0 +1,72 @@
+{
+  "title": "Socioeconomic data for research. AI-ready access to household survey data",
+  "upload_type": "software",
+  "version": "0.1.0",
+  "description": "<p>Redistributes published household survey data as analysis-ready tables, in Parquet and CSV, with AI agent skills and Python scripts that describe the farm population around trial sites, villages or any other points. socioeconomic-data did not collect these data. Each dataset keeps the license and the credit of the people who produced it.</p><p>The first source is RHoMIS, the Rural Household Multiple Indicator Survey (Gorman et al., Harvard Dataverse, <a href=\"https://doi.org/10.7910/DVN/WS38SA\">doi:10.7910/DVN/WS38SA</a>, CC0 1.0), with 53,144 farm households in 33 countries surveyed from 2015 to 2023. A second set holds the household surveys of tricot trial participants in Central America (Trifinio baseline 2015, <a href=\"https://doi.org/10.7910/DVN/PA2BCY\">doi:10.7910/DVN/PA2BCY</a>, and endline 2018) and Rwanda, released here by their producers under CC0 1.0.</p><p>What this record adds is the integration. The harmonised tables, and the links that join every on-farm trial site of tricot-data to the households, by household id where the trial participants were surveyed and by the 0.1 degree cell that holds the site. The links follow the rules that every maniva data layer shares, so the layers agree on what is near. The scripts that build the tables and links record every change.</p><p>The software works as a standalone tool and serves as the socioeconomic data layer of <a href=\"https://github.com/AgrDataSci/maniva\">maniva</a>, an open commons for agricultural research. The data are under CC0 1.0 and the code under the MIT license. Cite the source of every value you use.</p>",
+  "creators": [
+    {
+      "name": "Youngberg, Brayden",
+      "affiliation": "Bioversity International",
+      "orcid": "0009-0008-0103-0208"
+    },
+    {
+      "name": "de Sousa, Kauê",
+      "affiliation": "Bioversity International",
+      "orcid": "0000-0002-7571-7845"
+    }
+  ],
+  "license": "cc-zero",
+  "access_right": "open",
+  "language": "eng",
+  "keywords": [
+    "socioeconomic data",
+    "household survey",
+    "RHoMIS",
+    "farmer segmentation",
+    "on-farm testing",
+    "tricot",
+    "plant breeding",
+    "open data",
+    "AI-ready documentation",
+    "agent skills",
+    "maniva"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/AgrDataSci/socioeconomic-data",
+      "relation": "isSupplementTo",
+      "scheme": "url",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.5281/zenodo.24011051",
+      "relation": "isPartOf",
+      "scheme": "doi",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.7910/DVN/WS38SA",
+      "relation": "isDerivedFrom",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "10.7910/DVN/PA2BCY",
+      "relation": "isDerivedFrom",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "10.5281/zenodo.17112491",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://github.com/AgrDataSci/agronomy-data",
+      "relation": "isReferencedBy",
+      "scheme": "url",
+      "resource_type": "software"
+    }
+  ]
+}

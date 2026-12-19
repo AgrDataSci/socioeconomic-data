@@ -21,7 +21,7 @@ Read [AVAILABLE-DATA.md](https://raw.githubusercontent.com/AgrDataSci/socioecono
 |---|---|---|---|
 | Farm households around points: who, land, livestock, crops, market orientation, welfare | [rhomis-households](skills/rhomis-households/SKILL.md) | RHoMIS v2.0, 53,144 households, 33 countries, 2015-2023, CC0 1.0 | ready |
 | The households of tricot trial participants and their controls, joined to trial sites: common bean in Guatemala, Honduras and El Salvador (baseline 2015, endline 2018), cassava and potato in Rwanda, cassava in Nigeria | [tricot-linked-households](skills/tricot-linked-households/SKILL.md) | Trifinio and Rwanda trial surveys, 4,656 survey records, and a link table of 1,645 households to 1,378 trial sites, CC0 1.0 | ready |
-| The households around any on-farm trial site of tricot-data, already matched by place, with counts and place medians per site | [tricot-linked-households](skills/tricot-linked-households/SKILL.md) | RHoMIS v2.0 matched to every trial site, 60,992 sites linked by place | ready |
+| The households around any on-farm trial site of tricot-data, already matched by the 0.1 degree cell of the site, with counts and place medians per site | [tricot-linked-households](skills/tricot-linked-households/SKILL.md) | RHoMIS v2.0 matched to every trial site, 28,011 sites linked by cell | ready |
 | Further household surveys and richer socioeconomic indicators | none yet | to be decided | under development, do not look for it |
 
 Open only the skill the question needs.
@@ -36,7 +36,8 @@ Every skill takes a CSV with `id`, `lat`, `lon` and writes Parquet, so outputs s
 
 - The links are already built. `data/tricot-linked/trial_sites.parquet` has every trial site of tricot-data with a `link` column, and the `tricot-linked-households` skill explains it.
 - `link` is `id` for the seven trials whose participants answered a household survey. Household and trial site join exactly, through `links.parquet`.
-- `link` is `place` where RHoMIS households were surveyed within 50 km of the site. These are neighbours of the trial, never its participants. Say which group every number comes from.
+- `link` is `cell` where RHoMIS households were surveyed in the same 0.1 degree cell as the site, about 11 km. These are neighbours of the trial, never its participants. Say which group every number comes from.
+- The cell is the link rule that every maniva data layer shares. [LINKS.md](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/LINKS.md) explains it, and `links/rhomis-tricot.csv` and `links/participants-tricot.csv` hold the same links in the shared format that agronomy-data uses too.
 - For points that are not tricot sites, use `rhomis-households` and join by distance, never by district.
 - Crop names in `rhomis_crops.crop` follow tricot names for part of the crops only. For the others use the pairs in [script/tricot-crops.csv](https://raw.githubusercontent.com/AgrDataSci/socioeconomic-data/main/script/tricot-crops.csv). `wheat`, `millet`, `eggplant`, `pepper` and `fodder` are broader than the tricot names, so say that the households grow the wider crop.
 - tricot-data records some of the same variables for participants (gender, education, share of the crop sold, who controls sales). Compare them with the households only after handling the differences listed in that file.
@@ -44,7 +45,7 @@ Every skill takes a CSV with `id`, `lat`, `lon` and writes Parquet, so outputs s
 ## Rules for every source
 
 1. RHoMIS households describe the population around a place, not the people at the points. Say so. Households of `tricot-linked-households` are trial participants or controls. Say that instead, and never mix the two in one number.
-2. Report the radius used, the household count, and the projects and years they come from.
+2. Report how the households were matched (the cell of a trial site, or the radius of the `rhomis-households` skill for other points), the household count, and the projects and years they come from.
 3. Summarise per place only the indicators the skill marks as spatially structured. Report the rest as distributions.
 4. A NULL means the project did not ask. Never read it as zero or absent.
 5. Run the skill's `scripts/` file with `uv run`. It needs only `uv`. Use Python by default, and R only when it is already installed or the user asks for it.
